@@ -99,6 +99,14 @@ export const level5: LevelDefinition = {
       summary:
         'Le cerveau de Bob ne garde rien entre deux sessions : il ne voit que son contexte. Pour se souvenir, le harnais doit **écrire et relire** ce qui compte, **aller chercher** les bons passages au lieu de tout charger, et **réutiliser** le calcul déjà fait.',
       question: 'Comment donner de la mémoire à un agent ?',
+      guess: {
+        prompt: 'Coller le poly entier dans chaque message fonctionne, mais c’est lent et cher. Une meilleure idée ?',
+        options: [
+          { id: 'a', text: 'Chercher les deux ou trois passages utiles, et rien d’autre.', correct: true, feedback: 'Chercher d’abord, répondre ensuite : c’est le principe du RAG, que tu vas découvrir.' },
+          { id: 'b', text: 'Réentraîner le cerveau de Bob sur le poly, une fois pour toutes.', feedback: 'Long, coûteux, et à refaire à chaque nouvelle version du cours.' },
+          { id: 'c', text: 'Demander à Bob de mieux se souvenir.', feedback: 'Son cerveau ne garde rien entre deux sessions. Il lui faut un carnet à côté, pas un effort.' },
+        ],
+      },
     },
     concept: [
       {
@@ -166,7 +174,7 @@ export const level5: LevelDefinition = {
               correct: true,
               feedback: 'Exact : ce que le modèle voit maintenant, qui s’efface ensuite.',
             },
-            { id: 'd', text: 'Le disque dur de l’ordinateur.', feedback: 'Le modèle ne lit rien de lui-même : seul le contexte compte.' },
+            { id: 'd', text: 'Le disque dur de l’ordinateur d’Inès.', feedback: 'Le modèle ne lit rien de lui-même : seul le contexte compte.' },
           ],
           explanation: 'Court terme = le contexte. Il disparaît à la fin de la session ou quand la fenêtre déborde.',
         },
@@ -176,12 +184,12 @@ export const level5: LevelDefinition = {
           choices: [
             {
               id: 'a',
-              text: 'En l’écrivant dans un fichier de mémoire que le harnais relit à chaque session.',
+              text: 'En l’écrivant dans un fichier, relu à chaque session.',
               correct: true,
               feedback: 'Oui : la mémoire long terme vit hors du modèle.',
             },
-            { id: 'b', text: 'En le répétant très fort dans la conversation.', feedback: 'La conversation s’efface à la fin de la session.' },
-            { id: 'c', text: 'En modifiant ses propres poids.', feedback: 'Un agent ne modifie pas ses poids en cours d’usage.' },
+            { id: 'b', text: 'En le répétant très fort dans la conversation d’aujourd’hui.', feedback: 'La conversation s’efface à la fin de la session.' },
+            { id: 'c', text: 'En modifiant ses propres poids pendant la conversation.', feedback: 'Un agent ne modifie pas ses poids en cours d’usage.' },
             { id: 'd', text: 'Il n’a rien à faire, il s’en souviendra.', feedback: 'C’est exactement l’erreur du début du niveau.' },
           ],
           explanation: 'Pour durer, une information doit être écrite hors du modèle, puis relue.',
@@ -190,14 +198,14 @@ export const level5: LevelDefinition = {
           id: 'q-rag',
           prompt: 'Que fait le harnais dans un système RAG, avant que le modèle réponde ?',
           choices: [
-            { id: 'a', text: 'Il réentraîne le modèle sur les documents.', feedback: 'Aucun entraînement : on cherche et on place dans le contexte.' },
+            { id: 'a', text: 'Il réentraîne le modèle sur les documents les plus récents.', feedback: 'Aucun entraînement : on cherche et on place dans le contexte.' },
             {
               id: 'b',
-              text: 'Il cherche les passages pertinents et les place dans le contexte.',
+              text: 'Il cherche les bons passages et les place dans le contexte.',
               correct: true,
               feedback: 'Exact : récupérer, puis générer à partir de ce qui a été trouvé.',
             },
-            { id: 'c', text: 'Il colle tous les documents en entier.', feedback: 'C’est justement ce que le RAG évite.' },
+            { id: 'c', text: 'Il colle tous les documents en entier dans le contexte.', feedback: 'C’est justement ce que le RAG évite.' },
             { id: 'd', text: 'Il demande à l’utilisateur de chercher lui-même.', feedback: 'Le but est que l’agent trouve les passages.' },
           ],
           explanation: 'RAG = Retrieval-Augmented Generation : la recherche nourrit la génération.',
@@ -206,12 +214,12 @@ export const level5: LevelDefinition = {
           id: 'q-embedding',
           prompt: 'À quoi servent les embeddings dans la recherche de passages ?',
           choices: [
-            { id: 'a', text: 'À compresser les fichiers pour gagner de la place.', feedback: 'Ce n’est pas leur rôle : ils représentent le sens.' },
-            { id: 'b', text: 'À traduire les documents en anglais.', feedback: 'Aucune traduction ici.' },
+            { id: 'a', text: 'À compresser les fichiers pour gagner de la place sur le disque.', feedback: 'Ce n’est pas leur rôle : ils représentent le sens.' },
+            { id: 'b', text: 'À traduire les documents en anglais avant de les chercher.', feedback: 'Aucune traduction ici.' },
             { id: 'c', text: 'À chiffrer les données.', feedback: 'Rien à voir avec la sécurité.' },
             {
               id: 'd',
-              text: 'À représenter le sens des textes par des nombres, pour retrouver ceux qui sont proches d’une question.',
+              text: 'À représenter le sens en nombres, pour trouver les textes proches.',
               correct: true,
               feedback: 'Oui : deux textes au sens voisin ont des embeddings voisins.',
             },
@@ -224,13 +232,13 @@ export const level5: LevelDefinition = {
           choices: [
             {
               id: 'a',
-              text: 'D’être fausse, car le modèle s’appuie sur ce qu’on lui donne.',
+              text: 'D’être fausse : le modèle s’appuie sur ce qu’on lui donne.',
               correct: true,
               feedback: 'Exact : de mauvais passages donnent une mauvaise réponse.',
             },
-            { id: 'b', text: 'Rien : le modèle corrigera toujours tout seul.', feedback: 'Pas toujours : il fait confiance à son contexte.' },
+            { id: 'b', text: 'Rien : le modèle connaît TCP, il corrigera toujours tout seul.', feedback: 'Pas toujours : il fait confiance à son contexte.' },
             { id: 'c', text: 'D’être plus rapide.', feedback: 'La vitesse n’est pas le problème ici.' },
-            { id: 'd', text: 'Le RAG refusera de répondre.', feedback: 'Le RAG n’a pas de garde-fou magique contre ça.' },
+            { id: 'd', text: 'Le RAG verra l’erreur et refusera de répondre.', feedback: 'Le RAG n’a pas de garde-fou magique contre ça.' },
           ],
           explanation: 'La qualité de la recherche compte autant que celle du modèle.',
         },
@@ -238,11 +246,11 @@ export const level5: LevelDefinition = {
           id: 'q-cache',
           prompt: 'Pour profiter au mieux du prompt caching, comment ordonner le prompt ?',
           choices: [
-            { id: 'a', text: 'La question d’abord, les consignes à la fin.', feedback: 'La question change à chaque fois : le cache ne servirait jamais.' },
-            { id: 'b', text: 'La date et l’heure tout au début.', feedback: 'Elles changent à chaque requête : tout le reste serait recalculé.' },
+            { id: 'a', text: 'La question d’abord, les consignes et les documents à la fin.', feedback: 'La question change à chaque fois : le cache ne servirait jamais.' },
+            { id: 'b', text: 'La date et l’heure tout au début, pour situer le modèle.', feedback: 'Elles changent à chaque requête : tout le reste serait recalculé.' },
             {
               id: 'c',
-              text: 'Les parties stables (consignes, outils, documents) d’abord, la partie variable à la fin.',
+              text: 'Les parties stables d’abord, la partie qui change à la fin.',
               correct: true,
               feedback: 'Oui : le long début identique est réutilisé d’une requête à l’autre.',
             },
@@ -254,12 +262,12 @@ export const level5: LevelDefinition = {
           id: 'q-brain',
           prompt: 'Bob se souvient enfin d’Inès d’une semaine à l’autre. Qu’est-ce qui a changé ?',
           choices: [
-            { id: 'a', text: 'Son modèle a appris Inès par cœur.', feedback: 'Ses poids n’ont pas bougé.' },
-            { id: 'b', text: 'Sa fenêtre de contexte est devenue infinie.', feedback: 'Elle a toujours la même taille.' },
+            { id: 'a', text: 'Son modèle a appris les goûts d’Inès par cœur, dans ses poids.', feedback: 'Ses poids n’ont pas bougé.' },
+            { id: 'b', text: 'Sa fenêtre de contexte est devenue infinie, il garde donc tout.', feedback: 'Elle a toujours la même taille.' },
             { id: 'c', text: 'Inès lui répète tout à chaque fois.', feedback: 'Justement, elle n’a plus besoin de le faire.' },
             {
               id: 'd',
-              text: 'Son harnais écrit des notes, les relit et va chercher les bons documents.',
+              text: 'Son harnais écrit des notes et retrouve les bons documents.',
               correct: true,
               feedback: 'Exactement : même cerveau, harnais avec mémoire.',
             },
@@ -315,7 +323,7 @@ export const level5: LevelDefinition = {
         {
           id: 't5-why-not-all',
           question: 'Pourquoi ne pas tout mettre dans le contexte ?',
-          keywords: ['tout', 'mettre', 'charger', 'fenetre', 'grande', 'pourquoi', 'entier'],
+          keywords: ['tout mettre', 'mettre', 'charger', 'fenetre', 'grande', 'pourquoi', 'entier'],
           answer:
             'Même quand ça tient dans la fenêtre, tout charger coûte cher, ralentit chaque réponse, et noie les informations utiles parmi des centaines de pages inutiles : le modèle les exploite moins bien. Mieux vaut chercher les bons passages. On verra au niveau suivant comment gérer ce budget de contexte.',
         },

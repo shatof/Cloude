@@ -124,7 +124,7 @@
   background: var(--night);
   color: var(--paper);
   font-family: var(--font-display);
-  font-size: 0.8rem;
+  font-size: var(--display-crisp);
   box-shadow:
     calc(var(--px) * -1) 0 0 0 var(--ink),
     var(--px) 0 0 0 var(--ink),
@@ -162,7 +162,7 @@
 .node--coming-soon .node__badge {
   background: var(--surface);
   color: var(--slate);
-  font-size: 0.7rem;
+  font-size: var(--display-crisp);
   box-shadow:
     calc(var(--px) * -1) 0 0 0 var(--night),
     var(--px) 0 0 0 var(--night),
@@ -291,7 +291,7 @@
   background: var(--gold);
   color: var(--ink);
   font-family: var(--font-display);
-  font-size: 0.8rem;
+  font-size: var(--display-crisp);
 }
 
 .level-badge--completed {
@@ -316,7 +316,7 @@
 
 .level-detail__facts > div {
   display: grid;
-  grid-template-columns: 100px 1fr;
+  grid-template-columns: 5.6rem 1fr;
   gap: 10px;
   align-items: center;
 }
@@ -328,6 +328,10 @@
 
 .level-detail__facts dd {
   margin: 0;
+}
+
+.level-detail__cab {
+  flex: none;
 }
 
 .level-detail__reward {

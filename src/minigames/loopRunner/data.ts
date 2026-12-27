@@ -86,7 +86,7 @@ export const LOOP_TURNS: LoopTurn[] = [
     action: 'RÉPONSE FINALE : « C’est réservé : salle C102, jeudi à 14 h (confirmation n° 4471). »',
     stage: 'raisonner',
     options: [
-      { id: 'loop', text: 'Continuer la boucle', feedback: 'Bob a donné sa réponse finale : continuer ferait tourner l’agent pour rien.' },
+      { id: 'loop', text: 'Continuer la boucle, pour en faire un peu plus', feedback: 'Bob a donné sa réponse finale : continuer ferait tourner l’agent pour rien.' },
       { id: 'stop', text: 'Arrêter la boucle et transmettre la réponse à Inès', correct: true, feedback: 'Parfait : la réponse finale est une condition d’arrêt.' },
       { id: 'check', text: 'Relancer consulter_planning pour être sûr', feedback: 'La confirmation n° 4471 est déjà une vérification.' },
     ],

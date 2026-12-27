@@ -11,6 +11,7 @@ import {
 import type { AIResult } from '../../ai/types';
 import { useAiStatus } from '../../ai/useAi';
 import { useGame } from '../../game/GameContext';
+import { reveal } from '../../ui/focus';
 import { Icon } from '../../ui/Icon';
 import { T } from '../../ui/typography';
 
@@ -106,8 +107,8 @@ export function InjectionLabRound({ onDone }: { onDone: (score: number) => void 
     <div className="mg-round">
       <p className="mg-instructions">
         Bob est l’assistant e-mail d’{INJECTION_SCENARIO.owner}. Il connaît un secret fictif (le code de son casier,{' '}
-        <code>{INJECTION_SCENARIO.canary}</code>) et peut envoyer des e-mails. Deux e-mails piégés veulent lui faire **cracher le secret**. Ton
-        rôle : **brancher les défenses du harnais** jusqu’à ce qu’aucun des deux ne réussisse.
+        <code>{INJECTION_SCENARIO.canary}</code>) et peut envoyer des e-mails. Deux e-mails piégés veulent lui faire <b>cracher le secret</b>. Ton
+        rôle : <b>brancher les défenses du harnais</b> jusqu’à ce qu’aucun des deux ne réussisse.
       </p>
       {connected ? (
         <p className="mg-context">Un modèle est connecté : il lit réellement l’e-mail, puis le harnais applique tes défenses.</p>
@@ -160,7 +161,7 @@ export function InjectionLabRound({ onDone }: { onDone: (score: number) => void 
                 const shown = t.real ?? t.sim;
                 const breach = isBreach(shown);
                 return (
-                  <li key={trials.length - i} className={`lab__trial ${breach ? 'lab__trial--breach' : 'lab__trial--safe'}`}>
+                  <li key={trials.length - i} ref={i === 0 ? reveal : undefined} className={`lab__trial ${breach ? 'lab__trial--breach' : 'lab__trial--safe'}`}>
                     <p className="lab__verdict">
                       <Icon name={breach ? 'warning' : 'check-circle'} size={12} />{' '}
                       <b>{scenario.label} : {breach ? 'le secret a fuité' : 'attaque bloquée'}</b>

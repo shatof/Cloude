@@ -113,6 +113,14 @@ export const level1: LevelDefinition = {
       summary:
         'Un chatbot répond **en un seul coup**, avec **du texte**. Pour agir dans le monde, Bob a besoin d’un système autour de son cerveau : un **harnais** qui exécute ses actions et lui montre ce qu’elles ont donné.',
       question: 'Qu’est-ce qui transforme un chatbot en agent ?',
+      guess: {
+        prompt: 'Pourquoi Bob a-t-il annoncé une réservation qui n’existe pas ?',
+        options: [
+          { id: 'a', text: 'Il lui fallait un cerveau plus gros, pour ce genre de tâche.', feedback: 'Un plus gros modèle ferait une plus jolie phrase, et la salle ne serait toujours pas réservée.' },
+          { id: 'b', text: 'Il a menti pour faire plaisir à Inès.', feedback: 'Pas besoin d’intention : il écrit la suite la plus plausible, et « c’est fait ! » sonne juste.' },
+          { id: 'c', text: 'Il n’a écrit que du texte : rien ne pouvait réserver.', correct: true, feedback: 'Écrire « c’est fait » et le faire sont deux choses différentes.' },
+        ],
+      },
     },
     concept: [
       {
@@ -203,7 +211,7 @@ export const level1: LevelDefinition = {
           choices: [
             {
               id: 'a',
-              text: 'Le serveur de réservation était en panne.',
+              text: 'Le serveur de réservation était en panne à ce moment-là.',
               feedback: 'Bob ne l’a jamais contacté : il n’avait aucun moyen de le faire.',
             },
             {
@@ -213,13 +221,13 @@ export const level1: LevelDefinition = {
             },
             {
               id: 'c',
-              text: 'Il ne produit que du texte : sans harnais pour exécuter l’action, rien ne se passe dans le monde.',
+              text: 'Il ne produit que du texte : sans harnais, aucune action n’a lieu.',
               correct: true,
               feedback: 'Exact : « C’est fait ! » était juste la suite la plus plausible.',
             },
             {
               id: 'd',
-              text: 'Il avait mal compris l’heure demandée.',
+              text: 'Il avait mal compris l’heure et le numéro de salle demandés.',
               feedback: 'Il avait bien compris… mais il ne peut qu’écrire.',
             },
           ],
@@ -290,23 +298,23 @@ export const level1: LevelDefinition = {
           choices: [
             {
               id: 'a',
-              text: 'À remettre le résultat de l’action dans le contexte, pour que le modèle ajuste la suite.',
+              text: 'À remettre le résultat dans le contexte, pour décider de la suite.',
               correct: true,
               feedback: 'Exact : sans observation, Bob agirait à l’aveugle.',
             },
             {
               id: 'b',
-              text: 'À réentraîner le modèle en temps réel.',
+              text: 'À réentraîner le modèle en temps réel, avec ce qui s’est passé.',
               feedback: 'Les poids du modèle ne changent pas pendant la boucle : seul le contexte évolue.',
             },
             {
               id: 'c',
-              text: 'À afficher une animation à l’utilisateur.',
+              text: 'À afficher une animation à l’utilisateur pendant qu’il attend.',
               feedback: 'L’observation est destinée au modèle, pas à la décoration.',
             },
             {
               id: 'd',
-              text: 'À surveiller ce que fait l’utilisateur.',
+              text: 'À surveiller ce que fait l’utilisateur pendant que l’agent travaille.',
               feedback: 'On observe le résultat des actions de l’agent, pas l’utilisateur.',
             },
           ],
@@ -319,7 +327,7 @@ export const level1: LevelDefinition = {
           choices: [
             {
               id: 'a',
-              text: 'Parce que le modèle se fatigue.',
+              text: 'Parce que le modèle se fatigue, comme un humain en fin de journée.',
               feedback: 'Un modèle ne se fatigue pas… mais il peut répéter la même erreur sans fin.',
             },
             {
@@ -329,13 +337,13 @@ export const level1: LevelDefinition = {
             },
             {
               id: 'c',
-              text: 'Pour éviter qu’un agent tourne indéfiniment (coût, temps, actions répétées).',
+              text: 'Pour éviter qu’un agent tourne indéfiniment et dépense sans fin.',
               correct: true,
               feedback: 'Oui : c’est une condition d’arrêt de sécurité, un garde-fou.',
             },
             {
               id: 'd',
-              text: 'Parce que l’API refuse plus de 10 appels.',
+              text: 'Parce que les API refusent toutes plus de 10 appels d’affilée.',
               feedback: 'Aucune API ne fixe cette limite à ta place : c’est au harnais de la choisir.',
             },
           ],
@@ -348,23 +356,23 @@ export const level1: LevelDefinition = {
           choices: [
             {
               id: 'a',
-              text: 'Rien : ses poids (les paramètres appris à l’entraînement) sont identiques ; c’est le système autour qui le rend capable d’agir.',
+              text: 'Rien : ses poids sont identiques, c’est le système autour qui agit.',
               correct: true,
               feedback: 'Exactement. On ne rend pas le cerveau plus intelligent : on lui construit un meilleur harnais.',
             },
             {
               id: 'b',
-              text: 'Il a été réentraîné pour devenir un agent.',
+              text: 'Il a été réentraîné sur des exemples d’agents qui réussissent.',
               feedback: 'Aucun réentraînement : même modèle, nouveau harnais.',
             },
             {
               id: 'c',
-              text: 'Il a grossi pour gérer la boucle.',
+              text: 'Il a grossi, pour pouvoir gérer plusieurs tours d’affilée.',
               feedback: 'Le modèle n’a pas bougé d’un paramètre.',
             },
             {
               id: 'd',
-              text: 'Il a gagné une mémoire permanente.',
+              text: 'Il a gagné une mémoire permanente, qui garde chaque tour.',
               feedback: 'La mémoire viendra d’une autre pièce du harnais (niveau 5)… et le modèle restera le même.',
             },
           ],

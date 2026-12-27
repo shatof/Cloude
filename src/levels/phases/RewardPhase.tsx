@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { gameUnlockedBy } from '../../arcade/games';
 import { LEVELS, getCard } from '../../content/levels';
 import type { LevelDefinition } from '../../content/types';
 import { useGame, useReducedMotion } from '../../game/GameContext';
@@ -6,15 +7,18 @@ import { getPiece } from '../../game/harness';
 import { isLevelUnlocked } from '../../game/state';
 import { XP_RULES } from '../../game/xp';
 import { href, navigate } from '../../router';
+import { CABINETS_ON } from '../../sprites/arcade';
 import { BobSprite } from '../../sprites/BobSprite';
 import { pieceIcon } from '../../sprites/icons';
 import { PixelArt } from '../../sprites/PixelArt';
 import { CHEST_CLOSED, CHEST_OPEN } from '../../sprites/props';
 import { DialogueBox, Typewriter } from '../../ui/components';
+import { focusInPlace } from '../../ui/focus';
 import { GlossaryCardView } from '../../ui/GlossaryCardView';
 import { Icon, SpriteIcon } from '../../ui/Icon';
 import { T } from '../../ui/typography';
 import { piecesBefore } from '../LevelPlayer';
+import { POWERS } from './fight';
 
 type Stage = 'chest' | 'opening' | 'done';
 
@@ -28,6 +32,8 @@ export function RewardPhase({ level }: { level: LevelDefinition }) {
   const piece = getPiece(level.harnessPieceId);
   const icon = piece ? pieceIcon(piece.id) : undefined;
   const cards = content.reward.cardIds.map((id) => getCard(id)).filter((c): c is NonNullable<typeof c> => Boolean(c));
+  const game = gameUnlockedBy(level.id);
+  const power = POWERS.find((p) => p.pieceId === level.harnessPieceId);
   const next = LEVELS[level.order + 1];
   const nextPlayable = next ? Boolean(next.content) && isLevelUnlocked(save, next) : false;
 
@@ -64,7 +70,7 @@ export function RewardPhase({ level }: { level: LevelDefinition }) {
       <div className="reward reward--chest">
         <div className="reward__stage">
           <BobSprite pieces={piecesBefore(level, save.pieces)} mood="surprised" scale={7} />
-          <button type="button" className="chest-btn" onClick={open} autoFocus aria-label="Ouvrir le coffre">
+          <button type="button" className="chest-btn" onClick={open} ref={focusInPlace} aria-label="Ouvrir le coffre">
             <PixelArt layers={[CHEST_CLOSED]} scale={6} />
             <span className="btn">Ouvrir le coffre</span>
           </button>
@@ -96,10 +102,21 @@ export function RewardPhase({ level }: { level: LevelDefinition }) {
             {icon ? <SpriteIcon sprite={icon} size={64} /> : null}
             <div>
               <p className="muted">Nouvelle pièce de harnais</p>
-              <h2 id="reward-piece">{piece?.name}</h2>
+              {/* Le bouton du coffre a disparu : la lecture reprend sur la pièce gagnée. */}
+              <h2 id="reward-piece" tabIndex={-1} ref={justClaimed ? focusInPlace : undefined}>
+                {piece?.name}
+              </h2>
               <p>
                 <T>{piece?.realWorld ?? ''}</T>
               </p>
+              {power ? (
+                <p className="reward__power">
+                  <Icon name="sword" size={14} />
+                  <span>
+                    Nouveau pouvoir contre les boss, <b>{power.name}</b> : <T>{power.effect}</T>
+                  </span>
+                </p>
+              ) : null}
             </div>
           </section>
 
@@ -119,6 +136,23 @@ export function RewardPhase({ level }: { level: LevelDefinition }) {
               ))}
             </div>
           </section>
+
+          {game ? (
+            <section className="reward__game frame frame--cyan" aria-labelledby="reward-game">
+              <PixelArt layers={[CABINETS_ON[game.id]]} scale={3} />
+              <div>
+                <h2 id="reward-game">
+                  Une borne s’allume : <T>{game.title}</T>
+                </h2>
+                <p>
+                  <T>{game.concept}</T>
+                </p>
+                <a className="btn btn--cyan" href={href({ name: 'arcade', gameId: game.id })}>
+                  <Icon name="joystick" size={12} /> Jouer ({game.duration})
+                </a>
+              </div>
+            </section>
+          ) : null}
 
           <section className="reward__xp frame panel" aria-labelledby="reward-xp">
             <h2 id="reward-xp">

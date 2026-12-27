@@ -1,3 +1,4 @@
+import { BONUS_CARDS } from '../bonusCards';
 import type { GlossaryCard, LevelDefinition, LevelId, ZoneId } from '../types';
 import { level0, level0Cards } from './level0';
 import { level1, level1Cards } from './level1';
@@ -46,11 +47,14 @@ export const ZONES: Record<ZoneId, { name: string }> = {
   sommet: { name: 'Le Sommet' },
 };
 
-/** Toutes les cartes de glossaire, dans l'ordre du parcours. */
+/** Cartes de glossaire distribuées par les niveaux, dans l'ordre du parcours. */
 export const CARDS: GlossaryCard[] = [...level0Cards, ...level1Cards, ...level2Cards, ...level3Cards, ...level4Cards, ...level5Cards, ...level6Cards, ...level7Cards, ...level8Cards, ...level9Cards, ...level10Cards, ...level11Cards, ...level12Cards, ...levelFinalCards];
 
+/** Toutes les cartes : celles du parcours, puis les cartes bonus de la salle d'arcade. */
+export const ALL_CARDS: GlossaryCard[] = [...CARDS, ...BONUS_CARDS];
+
 const LEVEL_BY_ID = new Map(LEVELS.map((l) => [l.id, l]));
-const CARD_BY_ID = new Map(CARDS.map((c) => [c.id, c]));
+const CARD_BY_ID = new Map(ALL_CARDS.map((c) => [c.id, c]));
 
 export function getLevel(id: string): LevelDefinition | undefined {
   return LEVEL_BY_ID.get(id as LevelId);

@@ -65,6 +65,9 @@ button.gcard:hover {
 }
 
 .gcard__term {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
   font-family: var(--font-display);
   font-size: 0.5rem;
   line-height: 1.6;
@@ -155,6 +158,14 @@ button.gcard:hover {
   display: grid;
   gap: 18px;
   justify-items: center;
+}
+
+/* La définition complète est juste à côté : la carte n'en répète pas le début. */
+.gcard-detail .gcard {
+  min-height: 0;
+}
+.gcard-detail .gcard__def {
+  display: none;
 }
 
 .gcard-detail__list {

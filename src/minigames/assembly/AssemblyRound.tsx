@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../../game/GameContext';
+import { revealStart } from '../../ui/focus';
 import { Icon } from '../../ui/Icon';
 import { T } from '../../ui/typography';
 import {
@@ -80,6 +81,11 @@ export function AssemblyRound({ onDone }: { onDone: (score: number) => void }) {
   const ordered = ALL_PIECES.filter((p) => pieces.includes(p));
   const unchanged = current !== undefined && current.pieces.join() === ordered.join();
   const reached = runs.some(meetsGoal);
+  const resultsRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (runs.length > 0) revealStart(resultsRef.current);
+  }, [runs.length]);
 
   const toggle = (id: PieceId) => {
     sfx('click');
@@ -121,11 +127,13 @@ export function AssemblyRound({ onDone }: { onDone: (score: number) => void }) {
               );
             })}
           </ul>
-          <button type="button" className="btn" onClick={launch} disabled={unchanged}>
-            <Icon name="play" size={12} /> {unchanged ? 'Change une pièce pour relancer' : 'Lancer 20 essais'}
-          </button>
+          <div className="mg-launch">
+            <button type="button" className="btn" onClick={launch} disabled={unchanged}>
+              <Icon name="play" size={12} /> {unchanged ? 'Change une pièce pour relancer' : 'Lancer 20 essais'}
+            </button>
+          </div>
         </section>
-        <section className="assembly__results" aria-live="polite">
+        <section className="assembly__results" aria-live="polite" ref={resultsRef}>
           <h3 className="assembly__title">
             {current ? `Montage n° ${runs.length} : ${current.pieces.length ? current.pieces.map((p) => LABEL[p]).join(', ') : 'aucune pièce'}` : 'Résultats'}
           </h3>

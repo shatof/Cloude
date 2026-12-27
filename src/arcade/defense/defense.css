@@ -1,0 +1,437 @@
+/* Défense en profondeur. --case : taille d'une case, fixée par le composant. */
+
+.dfn {
+  display: grid;
+  gap: 12px;
+}
+
+.dfn__field {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.dfn__left {
+  display: grid;
+  gap: 10px;
+  width: calc(var(--case) * 13);
+  max-width: 100%;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.dfn__side {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-width: 0;
+}
+
+@media (max-width: 860px) {
+  .dfn__field {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* --- Le plan --------------------------------------------------------------- */
+
+.dfn-scroll {
+  overflow-x: auto;
+}
+
+.dfn-board {
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 2px var(--night);
+}
+
+.dfn-board--paused::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 4px var(--cyan);
+  pointer-events: none;
+}
+
+.dfn-board > svg {
+  display: block;
+}
+
+.dfn-board__fx,
+.dfn-board__live {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.dfn-range {
+  fill: rgb(148 176 194 / 0.12);
+  stroke: var(--steel);
+  stroke-width: 2;
+  stroke-dasharray: 6 6;
+}
+
+.dfn-shot {
+  stroke-width: 4;
+  shape-rendering: crispEdges;
+}
+
+.dfn-shot--balisage {
+  stroke: var(--gold);
+}
+.dfn-shot--detecteur {
+  stroke: var(--sky);
+}
+.dfn-shot--filtre {
+  stroke: var(--lime);
+}
+.dfn-shot--lecteur {
+  stroke: var(--cyan);
+}
+.dfn-shot--humain {
+  stroke: var(--paper);
+}
+
+.dfn-slot {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: calc(var(--case) - 6px);
+  height: calc(var(--case) - 6px);
+  padding: 0;
+  border: 0;
+  background: var(--surface);
+  color: var(--paper);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  box-shadow: inset 0 0 0 2px var(--slate);
+}
+
+.dfn-slot--open {
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+
+.dfn-slot--open::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  background:
+    linear-gradient(var(--gold), var(--gold)) center / 4px 12px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) center / 12px 4px no-repeat;
+}
+
+.dfn-slot:hover {
+  background: var(--night);
+}
+
+.dfn-slot--on {
+  box-shadow: inset 0 0 0 4px var(--gold);
+}
+
+.dfn-slot:focus-visible {
+  outline: 4px solid var(--focus);
+  outline-offset: 0;
+  z-index: 2;
+}
+
+.dfn-slot__level {
+  position: absolute;
+  bottom: 3px;
+  display: flex;
+  gap: 3px;
+}
+
+.dfn-slot__level i {
+  width: 6px;
+  height: 4px;
+  background: var(--gold);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+
+.dfn-tired {
+  opacity: 0.45;
+}
+
+.dfn-slot__sleep {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+}
+
+.dfn-msg {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.dfn-msg > svg {
+  display: block;
+  transform: translate(-50%, -50%);
+}
+
+.dfn-msg--doubt > svg {
+  animation: dfn-blink 600ms steps(2) infinite;
+}
+
+@keyframes dfn-blink {
+  50% {
+    filter: brightness(1.5);
+  }
+}
+
+.dfn-msg__hp {
+  position: absolute;
+  left: 0;
+  top: calc(var(--case) * 0.3);
+  width: calc(var(--case) * 0.6);
+  height: 6px;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
+  transform: translateX(-50%);
+}
+
+.dfn-msg__hp i {
+  display: block;
+  height: 100%;
+  background: var(--coral);
+}
+
+/* Message honnête : ce qu'il lui reste avant d'être bloqué à tort. */
+.dfn-msg__hp--honest i {
+  background: var(--lime);
+}
+
+.dfn-bob {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+.dfn-pop {
+  position: absolute;
+  padding: 1px 6px;
+  background: var(--ink);
+  color: var(--lime);
+  font-size: 0.95rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  transform: translate(-50%, -130%);
+  animation: dfn-rise 900ms steps(6) both;
+}
+
+.dfn-pop--or {
+  color: var(--gold);
+}
+
+.dfn-pop--mal {
+  color: var(--coral);
+}
+
+@keyframes dfn-rise {
+  to {
+    transform: translate(-50%, -260%);
+  }
+}
+
+/* --- La palette ------------------------------------------------------------- */
+
+.dfn__palette {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+@media (max-width: 640px) {
+  .dfn__palette {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.dfn-pick {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  min-height: 62px;
+  padding: 6px 8px;
+  border: 0;
+  background: var(--surface);
+  color: var(--paper);
+  text-align: left;
+  line-height: 1.1;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 2px var(--night);
+}
+
+.dfn-pick:hover {
+  background: var(--night);
+}
+
+.dfn-pick--on {
+  box-shadow: inset 0 0 0 4px var(--gold);
+}
+
+.dfn-pick kbd {
+  position: absolute;
+  bottom: 6px;
+  right: 9px;
+  color: var(--steel);
+}
+
+.dfn-pick b {
+  display: block;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.dfn-pick__cost {
+  font-size: 0.85rem;
+  color: var(--gold);
+}
+
+/* Plan réduit : l'image passe au-dessus du nom, la touche à côté de l'image. */
+@container (max-width: 760px) {
+  .dfn-pick {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 6px;
+    padding: 8px;
+  }
+  .dfn-pick kbd {
+    top: 8px;
+    bottom: auto;
+  }
+}
+
+@container (max-width: 560px) {
+  .dfn-pick b {
+    font-size: 0.85rem;
+  }
+  .dfn-pick__cost {
+    font-size: 0.8rem;
+  }
+}
+
+.dfn-pick--poor .dfn-pick__cost {
+  color: var(--coral);
+}
+
+.dfn-pick--poor svg {
+  opacity: 0.5;
+}
+
+/* --- Panneau de droite ------------------------------------------------------- */
+
+.dfn-card {
+  display: grid;
+  gap: 12px;
+  padding: 16px 18px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--night);
+}
+
+.dfn-card .rich {
+  line-height: 1.4;
+}
+
+.dfn-card--quiet {
+  gap: 8px;
+  padding-block: 12px;
+  background: none;
+}
+
+.dfn-card--quiet .rich {
+  color: var(--steel);
+}
+
+.dfn-card--doubt {
+  box-shadow: inset 0 0 0 4px var(--gold);
+}
+
+.dfn-card--right {
+  box-shadow: inset 0 0 0 2px var(--green);
+}
+.dfn-card--right h2 .icon {
+  color: var(--lime);
+}
+
+.dfn-card--wrong {
+  box-shadow: inset 0 0 0 2px var(--raspberry);
+}
+.dfn-card--wrong h2 .icon {
+  color: var(--coral);
+}
+
+.dfn-card blockquote {
+  margin: 0;
+  padding: 10px 14px;
+  background: var(--ink);
+  font-size: 1.3rem;
+  line-height: 1.25;
+}
+
+.dfn-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: calc(var(--px) * -1);
+}
+
+.dfn-mix {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dfn-mix li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  line-height: 1.15;
+}
+
+.dfn-power {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dfn-power li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 0 10px;
+  align-items: center;
+  line-height: 1.15;
+  font-size: 0.95rem;
+}
+
+.dfn-power svg {
+  grid-row: 1 / span 2;
+}
+
+.dfn-power b {
+  font-weight: 600;
+}
+
+.dfn-power--fort b {
+  color: var(--lime);
+}
+.dfn-power--moyen b {
+  color: var(--gold);
+}
+.dfn-power--aveugle b {
+  color: var(--steel);
+}
+.dfn-power--aveugle svg {
+  opacity: 0.4;
+}

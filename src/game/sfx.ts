@@ -3,7 +3,20 @@
  * Désactivés par défaut ; activables depuis la barre du haut ou les réglages.
  */
 
-export type SfxName = 'click' | 'good' | 'bad' | 'unlock' | 'victory' | 'defeat' | 'page';
+export type SfxName =
+  | 'click'
+  | 'good'
+  | 'bad'
+  | 'unlock'
+  | 'victory'
+  | 'defeat'
+  | 'page'
+  | 'tick'
+  | 'place'
+  | 'hit'
+  | 'combo'
+  | 'pickup'
+  | 'alarm';
 
 type Note = [frequency: number, duration: number];
 
@@ -15,6 +28,12 @@ const SOUNDS: Record<SfxName, { wave: OscillatorType; notes: Note[]; volume: num
   unlock: { wave: 'triangle', notes: [[523, 0.08], [659, 0.08], [784, 0.08], [1047, 0.18]], volume: 0.09 },
   victory: { wave: 'square', notes: [[523, 0.1], [659, 0.1], [784, 0.1], [1047, 0.12], [784, 0.08], [1047, 0.25]], volume: 0.06 },
   defeat: { wave: 'triangle', notes: [[392, 0.15], [330, 0.15], [262, 0.3]], volume: 0.08 },
+  tick: { wave: 'square', notes: [[880, 0.025]], volume: 0.025 },
+  place: { wave: 'triangle', notes: [[196, 0.05], [294, 0.07]], volume: 0.09 },
+  hit: { wave: 'square', notes: [[330, 0.04], [220, 0.05]], volume: 0.045 },
+  combo: { wave: 'square', notes: [[784, 0.05], [988, 0.05], [1319, 0.09]], volume: 0.05 },
+  pickup: { wave: 'square', notes: [[988, 0.05], [1319, 0.11]], volume: 0.05 },
+  alarm: { wave: 'square', notes: [[440, 0.09], [349, 0.09], [440, 0.09], [349, 0.12]], volume: 0.045 },
 };
 
 let context: AudioContext | null = null;

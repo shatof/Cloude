@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { CARDS, getCard } from '../content/levels';
+import { getCard } from '../content/levels';
 import { useGame } from '../game/GameContext';
 import {
   KIND_LABELS,
@@ -14,8 +14,11 @@ import {
   type Flashcard,
   type QuickQuestion,
 } from '../game/review';
+import { ownedCards } from '../game/state';
 import { href } from '../router';
 import { BobSprite } from '../sprites/BobSprite';
+import { useSettled } from '../arcade/kit';
+import { focusOnArrival, focusOnStep } from '../ui/focus';
 import { Icon } from '../ui/Icon';
 import { RichText, T } from '../ui/typography';
 import './Review.css';
@@ -30,11 +33,13 @@ const BOX_HINT = ['à chaque session', '1 session sur 2', '1 session sur 4', '1 
 
 export function Review() {
   const { save, dispatch, sfx } = useGame();
-  const cards = useMemo(() => CARDS.filter((c) => save.cards.includes(c.id)), [save.cards]);
+  const cards = useMemo(() => ownedCards(save), [save.cards]);
   const flashcards = useMemo(() => generateFlashcards(cards), [cards]);
   const due = useMemo(() => buildSession(flashcards, save.review), [flashcards, save.review]);
   const distribution = boxDistribution(flashcards, save.review);
   const [mode, setMode] = useState<Mode>({ kind: 'menu' });
+  // « Je savais » apparaît à la place de « Retourner la carte » : un double clic ne doit pas répondre.
+  const settled = useSettled(mode.kind === 'cards' ? `${mode.index}-${mode.flipped}` : mode.kind);
   const [freeRuns, setFreeRuns] = useState(0);
 
   if (cards.length === 0) {
@@ -157,6 +162,7 @@ export function Review() {
             const card = mode.deck[mode.index] as Flashcard;
             const source = getCard(card.cardId);
             const answer = (known: boolean) => {
+              if (!settled()) return;
               sfx(known ? 'good' : 'bad');
               if (mode.leitner) dispatch({ type: 'review/answer', flashcardId: card.id, known });
               const next = mode.index + 1;
@@ -189,12 +195,12 @@ export function Review() {
                 </div>
                 <div className="session__actions">
                   {!mode.flipped ? (
-                    <button type="button" className="btn" onClick={() => { sfx('page'); setMode({ ...mode, flipped: true }); }} autoFocus>
+                    <button type="button" className="btn" onClick={() => { sfx('page'); setMode({ ...mode, flipped: true }); }} ref={focusOnArrival}>
                       Retourner la carte
                     </button>
                   ) : (
                     <>
-                      <button type="button" className="btn btn--lime" onClick={() => answer(true)} autoFocus>
+                      <button type="button" className="btn btn--lime" onClick={() => answer(true)} ref={focusOnArrival}>
                         <Icon name="check" size={12} /> Je savais
                       </button>
                       <button type="button" className="btn btn--danger" onClick={() => answer(false)}>
@@ -233,7 +239,7 @@ export function Review() {
                 <p className="session__progress">
                   Question {mode.index + 1} / {mode.questions.length} · score {mode.score}
                 </p>
-                <div className="flash frame frame--cyan">
+                <div key={mode.index} className="flash frame frame--cyan" tabIndex={-1} ref={focusOnStep}>
                   <span className="flash__kind">Quel terme correspond à cette définition ?</span>
                   <p className="flash__text">
                     <T>{q.prompt}</T>
@@ -254,7 +260,7 @@ export function Review() {
                     <p className={mode.picked === q.answerId ? 'good-text' : 'bad-text'} role="status">
                       {mode.picked === q.answerId ? 'Bien joué !' : `Raté : c’était « ${getCard(q.answerId)?.term} ».`}
                     </p>
-                    <button type="button" className="btn" onClick={next} autoFocus>
+                    <button type="button" className="btn" onClick={next} ref={focusOnArrival}>
                       Suivant <Icon name="arrow-right" size={12} />
                     </button>
                   </div>
@@ -272,7 +278,7 @@ export function Review() {
             {mode.lines.map((l) => (
               <p key={l}>{l}</p>
             ))}
-            <button type="button" className="btn" onClick={() => setMode({ kind: 'menu' })}>
+            <button type="button" className="btn" onClick={() => setMode({ kind: 'menu' })} ref={focusOnArrival}>
               Retour aux boîtes
             </button>
           </div>

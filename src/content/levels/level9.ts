@@ -93,6 +93,14 @@ export const level9: LevelDefinition = {
       summary:
         'Ce qui manque à Bob, ce sont des **prises standard** : une pour brancher n’importe quel outil ou source de données (**MCP**), une autre pour parler à n’importe quel agent (**A2A**).',
       question: 'Comment brancher un agent sur le monde sans tout recoder à chaque fois ?',
+      guess: {
+        prompt: 'Quatre services et deux assistants : huit connecteurs à écrire. Comment en écrire moins ?',
+        options: [
+          { id: 'a', text: 'Choisir un seul assistant pour toute la promo.', feedback: 'Il resterait un connecteur maison par service, à réparer à chaque mise à jour.' },
+          { id: 'b', text: 'Adopter une prise commune, la même pour tous.', correct: true, feedback: 'Une prise par service et une par assistant : quatre plus deux, au lieu de quatre fois deux.' },
+          { id: 'c', text: 'Laisser Bob cliquer à l’aveugle sur les pages Web.', feedback: 'Ça casse dès qu’une page change, et Moodle vient de changer.' },
+        ],
+      },
     },
     concept: [
       {
@@ -152,14 +160,14 @@ export const level9: LevelDefinition = {
           id: 'q-mcp',
           prompt: 'Quel problème MCP résout-il ?',
           choices: [
-            { id: 'a', text: 'Il rend les modèles plus intelligents.', feedback: 'Le modèle ne change pas : c’est la façon de le brancher qui change.' },
+            { id: 'a', text: 'Il rend les modèles plus intelligents grâce à plus de données.', feedback: 'Le modèle ne change pas : c’est la façon de le brancher qui change.' },
             {
               id: 'b',
-              text: 'Il permet de brancher n’importe quel service à n’importe quel assistant compatible, sans connecteur sur mesure.',
+              text: 'Il évite d’écrire un connecteur sur mesure à chaque fois.',
               correct: true,
               feedback: 'Exact : « N fois M » connecteurs deviennent « N plus M ».',
             },
-            { id: 'c', text: 'Il fait dialoguer des agents entre eux.', feedback: 'Ça, c’est le rôle d’A2A.' },
+            { id: 'c', text: 'Il fait dialoguer des agents de fournisseurs différents.', feedback: 'Ça, c’est le rôle d’A2A.' },
             { id: 'd', text: 'Il remplace le Web.', feedback: 'Il s’appuie sur des technologies existantes, il ne remplace rien.' },
           ],
           explanation: 'MCP standardise la connexion entre les applications d’IA et les services extérieurs.',
@@ -170,12 +178,12 @@ export const level9: LevelDefinition = {
           choices: [
             {
               id: 'a',
-              text: 'Des outils (actions), des ressources (données) et des prompts (modèles de consignes).',
+              text: 'Des outils, des ressources et des prompts.',
               correct: true,
               feedback: 'Oui : les trois primitives côté serveur.',
             },
-            { id: 'b', text: 'Les poids d’un modèle.', feedback: 'Un serveur MCP ne contient pas de modèle.' },
-            { id: 'c', text: 'Uniquement des pages Web.', feedback: 'Il peut exposer bien plus : actions, fichiers, bases de données…' },
+            { id: 'b', text: 'Les poids d’un modèle, prêts à télécharger.', feedback: 'Un serveur MCP ne contient pas de modèle.' },
+            { id: 'c', text: 'Uniquement des pages Web, en lecture seule.', feedback: 'Il peut exposer bien plus : actions, fichiers, bases de données…' },
             { id: 'd', text: 'Une Agent Card.', feedback: 'L’Agent Card appartient au protocole A2A.' },
           ],
           explanation: 'Outils pour agir, ressources pour lire, prompts pour guider.',
@@ -184,8 +192,8 @@ export const level9: LevelDefinition = {
           id: 'q-a2a',
           prompt: 'À quoi sert le protocole A2A ?',
           choices: [
-            { id: 'a', text: 'À relier un agent à une base de données.', feedback: 'Ça, c’est plutôt le travail de MCP.' },
-            { id: 'b', text: 'À entraîner des agents ensemble.', feedback: 'Aucun entraînement : c’est un protocole de communication.' },
+            { id: 'a', text: 'À relier un agent à une base de données ou à un service Web.', feedback: 'Ça, c’est plutôt le travail de MCP.' },
+            { id: 'b', text: 'À entraîner des agents ensemble, sur les mêmes exemples.', feedback: 'Aucun entraînement : c’est un protocole de communication.' },
             {
               id: 'c',
               text: 'À faire dialoguer des agents, même de fournisseurs différents.',
@@ -200,12 +208,12 @@ export const level9: LevelDefinition = {
           id: 'q-card',
           prompt: 'Qu’est-ce qu’une Agent Card ?',
           choices: [
-            { id: 'a', text: 'Une carte graphique dédiée aux agents.', feedback: 'Rien à voir avec le matériel.' },
-            { id: 'b', text: 'Le mot de passe d’un agent.', feedback: 'Elle indique comment s’authentifier, elle ne contient pas de secret.' },
-            { id: 'c', text: 'La liste des conversations d’un agent.', feedback: 'Elle ne dit rien de son historique.' },
+            { id: 'a', text: 'Une carte graphique dédiée aux agents, plus rapide.', feedback: 'Rien à voir avec le matériel.' },
+            { id: 'b', text: 'Le mot de passe d’un agent, à garder secret.', feedback: 'Elle indique comment s’authentifier, elle ne contient pas de secret.' },
+            { id: 'c', text: 'La liste des conversations d’un agent, avec ses résultats.', feedback: 'Elle ne dit rien de son historique.' },
             {
               id: 'd',
-              text: 'Une fiche qui présente un agent : identité, compétences, adresse, authentification.',
+              text: 'Une fiche qui dit ce qu’un agent sait faire et où le joindre.',
               correct: true,
               feedback: 'Oui : sa carte de visite.',
             },
@@ -216,15 +224,15 @@ export const level9: LevelDefinition = {
           id: 'q-which',
           prompt: 'Bob doit lire le syllabus sur Moodle, puis confier une réservation à l’agent de la scolarité. Quels protocoles ?',
           choices: [
-            { id: 'a', text: 'A2A pour Moodle, MCP pour la scolarité.', feedback: 'C’est l’inverse : Moodle est un service, la scolarité un agent.' },
+            { id: 'a', text: 'A2A pour Moodle, MCP pour l’agent de la scolarité.', feedback: 'C’est l’inverse : Moodle est un service, la scolarité un agent.' },
             {
               id: 'b',
               text: 'MCP pour Moodle, A2A pour l’agent de la scolarité.',
               correct: true,
               feedback: 'Exact : un outil d’un côté, un agent de l’autre.',
             },
-            { id: 'c', text: 'MCP pour les deux.', feedback: 'Pour dialoguer avec un autre agent et suivre sa tâche, A2A est fait pour ça.' },
-            { id: 'd', text: 'Aucun : un mail suffit.', feedback: 'C’est l’échec du début du niveau.' },
+            { id: 'c', text: 'MCP pour les deux : ce sont deux services à lire.', feedback: 'Pour dialoguer avec un autre agent et suivre sa tâche, A2A est fait pour ça.' },
+            { id: 'd', text: 'Aucun : un mail à chaque service suffit.', feedback: 'C’est l’échec du début du niveau.' },
           ],
           explanation: 'Outils et données : MCP. Autres agents : A2A.',
         },
@@ -232,15 +240,15 @@ export const level9: LevelDefinition = {
           id: 'q-poison',
           prompt: 'Qu’est-ce que le « tool poisoning » ?',
           choices: [
-            { id: 'a', text: 'Un outil qui renvoie une erreur.', feedback: 'Une erreur n’est pas une attaque.' },
+            { id: 'a', text: 'Un outil qui renvoie une erreur à chaque appel.', feedback: 'Une erreur n’est pas une attaque.' },
             { id: 'b', text: 'Un outil trop lent.', feedback: 'La lenteur n’est pas le problème.' },
             {
               id: 'c',
-              text: 'Des instructions malveillantes cachées dans la description d’un outil.',
+              text: 'Des ordres cachés dans la description d’un outil.',
               correct: true,
               feedback: 'Oui : le modèle lit la description… et risque d’obéir.',
             },
-            { id: 'd', text: 'Un outil qui consomme trop de tokens.', feedback: 'C’est un coût, pas une attaque.' },
+            { id: 'd', text: 'Un outil qui consomme trop de tokens et ralentit l’agent.', feedback: 'C’est un coût, pas une attaque.' },
           ],
           explanation: 'Une description d’outil entre dans le contexte du modèle : elle doit venir d’une source de confiance.',
         },
@@ -250,7 +258,7 @@ export const level9: LevelDefinition = {
           choices: [
             {
               id: 'a',
-              text: 'Son harnais parle des protocoles standard : MCP pour les outils, A2A pour les agents.',
+              text: 'Son harnais parle deux protocoles communs : MCP et A2A.',
               correct: true,
               feedback: 'Exactement : même cerveau, prises standard.',
             },
@@ -281,7 +289,7 @@ export const level9: LevelDefinition = {
         {
           id: 't9-primitives',
           question: 'Que contient un serveur MCP ?',
-          keywords: ['outils', 'ressources', 'prompts', 'primitives', 'contient', 'expose'],
+          keywords: ['outils', 'ressources', 'prompts', 'primitives', 'contient', 'serveur', 'expose'],
           answer:
             'Trois types de choses : des outils (des actions, comme `deposer_devoir`), des ressources (des données à lire, comme un syllabus) et des prompts (des modèles de consignes prêts à l’emploi). Le client MCP les découvre, et le harnais les met à disposition du modèle.',
         },

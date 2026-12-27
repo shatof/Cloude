@@ -9,6 +9,7 @@ export type Route =
   | { name: 'home' }
   | { name: 'map'; levelId?: string }
   | { name: 'level'; levelId: string; phase?: string }
+  | { name: 'arcade'; gameId?: string; daily?: boolean }
   | { name: 'collection'; cardId?: string }
   | { name: 'review' }
   | { name: 'settings' }
@@ -30,6 +31,8 @@ export function parseHash(hash: string): Route {
       return { name: 'map', levelId: a };
     case 'niveau':
       return a ? { name: 'level', levelId: a, phase: b } : { name: 'map' };
+    case 'arcade':
+      return a ? { name: 'arcade', gameId: a, daily: b === 'defi' } : { name: 'arcade' };
     case 'collection':
       return { name: 'collection', cardId: a };
     case 'revision':
@@ -51,6 +54,9 @@ export function href(route: Route): string {
       return route.levelId ? `#/carte/${route.levelId}` : '#/carte';
     case 'level':
       return route.phase ? `#/niveau/${route.levelId}/${route.phase}` : `#/niveau/${route.levelId}`;
+    case 'arcade':
+      if (!route.gameId) return '#/arcade';
+      return route.daily ? `#/arcade/${route.gameId}/defi` : `#/arcade/${route.gameId}`;
     case 'collection':
       return route.cardId ? `#/collection/${route.cardId}` : '#/collection';
     case 'review':

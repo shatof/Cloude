@@ -95,8 +95,8 @@ export const contextSuitcaseConfig: MiniGameConfig = {
           id: 's-why',
           prompt: 'Pourquoi ne pas charger les quatre skills en entier dès le départ ?',
           options: [
-            { id: 'cost', text: 'Des milliers de tokens à chaque tour, inutiles la plupart du temps', correct: true, feedback: 'C’est tout l’intérêt du chargement à la demande.' },
-            { id: 'forbidden', text: 'C’est interdit par la loi', feedback: 'Aucune loi là-dessus : c’est une question d’efficacité.' },
+            { id: 'cost', text: 'Des milliers de tokens par tour, souvent pour rien', correct: true, feedback: 'C’est tout l’intérêt du chargement à la demande.' },
+            { id: 'forbidden', text: 'C’est interdit par la loi, pour protéger les données', feedback: 'Aucune loi là-dessus : c’est une question d’efficacité.' },
             { id: 'model', text: 'Le modèle ne sait lire qu’une skill par jour', feedback: 'Aucune limite de ce genre.' },
             { id: 'same', text: 'Il n’y a aucune différence', feedback: 'Si : coût, lenteur et distraction.' },
           ],

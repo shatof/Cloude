@@ -94,6 +94,14 @@ export const level8: LevelDefinition = {
       summary:
         'Un agent seul a un seul contexte et ne fait qu’une chose à la fois. Pour une mission **large**, le harnais peut lancer **d’autres agents** : chacun reçoit une sous-tâche, travaille dans **son propre contexte**, **en parallèle**, et rend un résultat condensé.',
       question: 'Comment faire travailler plusieurs agents ensemble ?',
+      guess: {
+        prompt: 'Trente articles, un seul Bob débordé. Que ferais-tu ?',
+        options: [
+          { id: 'a', text: 'Répartir les articles entre plusieurs agents, puis rassembler.', correct: true, feedback: 'Les articles sont indépendants : le travail se partage bien.' },
+          { id: 'b', text: 'Donner les trente articles à Bob d’un seul coup.', feedback: 'Son contexte a déjà débordé quatre fois. Tout charger d’un bloc mélangerait encore plus les résumés.' },
+          { id: 'c', text: 'Lancer trente agents, qui lisent et se relisent tous entre eux.', feedback: 'Ils passeraient leur temps à se lire, et chaque agent de plus consomme des tokens. Mieux vaut quelqu’un qui répartit et rassemble.' },
+        ],
+      },
     },
     concept: [
       {
@@ -155,12 +163,12 @@ export const level8: LevelDefinition = {
           choices: [
             {
               id: 'a',
-              text: 'Il découpe la mission, lance des sous-agents et assemble leurs résultats.',
+              text: 'Il découpe la mission, la répartit et assemble les résultats.',
               correct: true,
               feedback: 'Exact : il délègue et garde la vue d’ensemble.',
             },
-            { id: 'b', text: 'Il fait tout lui-même, mais plus vite.', feedback: 'Alors ce ne serait qu’un agent seul.' },
-            { id: 'c', text: 'Il entraîne les sous-agents.', feedback: 'Personne n’est entraîné : il leur donne un brief.' },
+            { id: 'b', text: 'Il fait tout lui-même, mais plus vite qu’un agent classique.', feedback: 'Alors ce ne serait qu’un agent seul.' },
+            { id: 'c', text: 'Il entraîne les sous-agents avant chaque mission.', feedback: 'Personne n’est entraîné : il leur donne un brief.' },
             { id: 'd', text: 'Il joue de la musique pendant que les agents travaillent.', feedback: 'Joli, mais non.' },
           ],
           explanation: 'Découper, déléguer, assembler : c’est le rôle de l’orchestrateur.',
@@ -169,15 +177,15 @@ export const level8: LevelDefinition = {
           id: 'q-context',
           prompt: 'Pourquoi chaque sous-agent a-t-il son propre contexte ?',
           choices: [
-            { id: 'a', text: 'Pour qu’il ne sache rien de la mission.', feedback: 'Il en connaît sa part : celle de son brief.' },
-            { id: 'b', text: 'Parce qu’il utilise un autre modèle.', feedback: 'Pas forcément : souvent le même modèle, avec un autre contexte.' },
+            { id: 'a', text: 'Pour qu’il ne sache rien de la mission, par sécurité.', feedback: 'Il en connaît sa part : celle de son brief.' },
+            { id: 'b', text: 'Parce qu’il utilise forcément un autre modèle, incompatible.', feedback: 'Pas forcément : souvent le même modèle, avec un autre contexte.' },
             {
               id: 'c',
-              text: 'Pour rester concentré sur sa sous-tâche, sans être noyé par le reste.',
+              text: 'Pour rester concentré sur sa part, sans être noyé par le reste.',
               correct: true,
               feedback: 'Oui : un contexte léger et ciblé, c’est un travail plus précis.',
             },
-            { id: 'd', text: 'Pour coûter moins cher au total.', feedback: 'Au total, c’est plutôt l’inverse.' },
+            { id: 'd', text: 'Pour coûter moins cher au total qu’un agent tout seul.', feedback: 'Au total, c’est plutôt l’inverse.' },
           ],
           explanation: 'Isoler les contextes évite le mélange et la surcharge.',
         },
@@ -224,7 +232,7 @@ export const level8: LevelDefinition = {
               feedback: 'Exact : chaque sous-agent a son contexte et ses appels.',
             },
             { id: 'b', text: 'Il est toujours plus lent.', feedback: 'En parallèle, il est souvent bien plus rapide.' },
-            { id: 'c', text: 'Il nécessite un modèle différent par agent.', feedback: 'Le même modèle peut servir partout.' },
+            { id: 'c', text: 'Il nécessite un modèle différent par agent, donc plus d’abonnements.', feedback: 'Le même modèle peut servir partout.' },
             { id: 'd', text: 'Il interdit l’usage des outils.', feedback: 'Chaque sous-agent peut avoir les siens.' },
           ],
           explanation: 'Le multi-agents se justifie quand le gain de temps ou de qualité vaut le surcoût.',
@@ -233,11 +241,11 @@ export const level8: LevelDefinition = {
           id: 'q-swarm',
           prompt: 'Dans un essaim (swarm), comment le travail circule-t-il ?',
           choices: [
-            { id: 'a', text: 'Un chef central distribue tout.', feedback: 'Ça, c’est un orchestrateur.' },
+            { id: 'a', text: 'Un chef central distribue tout et vérifie chaque étape.', feedback: 'Ça, c’est un orchestrateur.' },
             { id: 'b', text: 'Chaque agent fait toute la mission dans son coin.', feedback: 'Ce serait du travail en double.' },
             {
               id: 'c',
-              text: 'Des agents spécialisés se passent le relais, sans chef central.',
+              text: 'Des agents spécialisés se passent le relais, sans chef.',
               correct: true,
               feedback: 'Oui : des handoffs selon la demande.',
             },
@@ -249,15 +257,15 @@ export const level8: LevelDefinition = {
           id: 'q-brain',
           prompt: 'Bob traite les 30 articles en 20 minutes au lieu de 3 heures. Qu’est-ce qui a changé ?',
           choices: [
-            { id: 'a', text: 'Son modèle lit plus vite.', feedback: 'Même modèle, même vitesse de lecture.' },
+            { id: 'a', text: 'Son modèle a été remplacé par un autre, qui lit plus vite.', feedback: 'Même modèle, même vitesse de lecture.' },
             {
               id: 'b',
-              text: 'Son harnais lance des sous-agents en parallèle, chacun avec son brief.',
+              text: 'Son harnais lance des sous-agents en parallèle, avec un brief.',
               correct: true,
               feedback: 'Exactement : même cerveau, toute une équipe.',
             },
             { id: 'c', text: 'Inès a supprimé la moitié des articles.', feedback: 'Les 30 articles sont toujours là.' },
-            { id: 'd', text: 'Il ne lit plus que les titres.', feedback: 'Chaque article est lu… par un sous-agent.' },
+            { id: 'd', text: 'Il ne lit plus que les titres et devine le contenu des articles.', feedback: 'Chaque article est lu… par un sous-agent.' },
           ],
           explanation: 'Agent = modèle + harnais. Ici, le harnais sait lancer d’autres agents.',
         },
@@ -282,7 +290,7 @@ export const level8: LevelDefinition = {
         {
           id: 't8-subagent',
           question: 'C’est quoi, un sous-agent ?',
-          keywords: ['sous', 'agent', 'subagent', 'contexte', 'propre', 'isole'],
+          keywords: ['sousagent', 'sousagents', 'subagent', 'contexte', 'propre', 'isole'],
           answer:
             'Un agent lancé par un autre pour une sous-tâche. Il démarre avec son propre contexte, tout neuf : il ne connaît que son brief. Il travaille, puis rend un résultat condensé au format demandé. Avantage : il reste concentré, et l’orchestrateur n’est pas noyé par ses brouillons.',
         },

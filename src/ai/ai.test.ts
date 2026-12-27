@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { LEVEL_IDS } from '../content/types';
 import { HARNESS_PIECES } from '../game/harness';
 import { DEMO_CASE, DEMO_INJECTION, DEMO_SUBMISSION } from './examples';
 import { evaluateDeterministic, evaluateFinalBoss, parseJudge } from './finalBoss';
@@ -11,7 +12,7 @@ import {
   simulateInjection,
   type InjectionDefenses,
 } from './injection';
-import { answerOffline, askTutor, buildTutorSystemPrompt, tutorSuggestions } from './tutor';
+import { answerOffline, askTutor, buildTutorSystemPrompt, tutorEntries, tutorSuggestions } from './tutor';
 import { UNKNOWN_ANSWER, findBestEntry, normalize } from './tutorFallback';
 import { AIError, extractJson, type AIProvider } from './types';
 
@@ -57,6 +58,26 @@ describe('Tuteur hors-ligne', () => {
     ['pourquoi ton cerveau ne change jamais', 'g-brain'],
   ])('« %s » → %s', (question, expected) => {
     expect(answerOffline(question, ctx).matchedId).toBe(expected);
+  });
+
+  it.each([
+    ['C’est quoi, la recherche hybride ?', 'g-hybrid'],
+    ['Comment retrouver une référence exacte ?', 'g-hybrid'],
+    ['Pourquoi il est si lent ?', 'g-latency'],
+    ['Comment réduire la latence d’un agent ?', 'g-latency'],
+    ['Le fine-tuning, ça sert à quoi ?', 'g-finetuning'],
+    ['C’est quoi le fine-tuning d’un modèle ?', 'g-finetuning'],
+    ['On pourrait réentraîner le modèle, non ?', 'g-finetuning'],
+  ])('avec tout le parcours en mémoire, « %s » → %s', (question, expected) => {
+    expect(answerOffline(question, { knownLevelIds: [...LEVEL_IDS] }).matchedId).toBe(expected);
+  });
+
+  it('retrouve la réponse de chacune de ses propres questions, même quand tout le parcours est connu', () => {
+    const everything = { knownLevelIds: [...LEVEL_IDS] };
+    const lost = tutorEntries(everything)
+      .map((e) => [e.id, answerOffline(e.question, everything).matchedId])
+      .filter(([asked, found]) => asked !== found);
+    expect(lost).toEqual([]);
   });
 
   it('avoue ne pas savoir plutôt que d’inventer', () => {

@@ -32,7 +32,7 @@ export const governanceConfig: MiniGameConfig = {
           id: 'k-how',
           prompt: 'Comment doit fonctionner l’arrêt d’urgence de Bob ?',
           options: [
-            { id: 'ext', text: 'Couper la boucle depuis l’extérieur, sans l’accord de Bob', correct: true, feedback: 'L’interruptibilité est garantie par le harnais, pas par l’agent.' },
+            { id: 'ext', text: 'Couper la boucle de l’extérieur, sans son accord', correct: true, feedback: 'L’interruptibilité est garantie par le harnais, pas par l’agent.' },
             { id: 'ask', text: 'Demander à Bob de bien vouloir s’arrêter', feedback: 'Il peut être occupé, en boucle ou manipulé.' },
             { id: 'end', text: 'Attendre qu’il ait fini ses tâches en cours', feedback: 'Un arrêt d’urgence ne se met pas en file d’attente.' },
             { id: 'prompt', text: 'Ajouter « arrête-toi si on te le demande » au prompt', feedback: 'Une consigne n’est pas un interrupteur fiable.' },
@@ -42,8 +42,8 @@ export const governanceConfig: MiniGameConfig = {
           id: 'k-scope',
           prompt: 'Bob a lancé des sous-agents et des commandes. Que doit couvrir le bouton ?',
           options: [
-            { id: 'all', text: 'Bob, ses sous-agents et les actions non confirmées', correct: true, feedback: 'Tout s’immobilise, dans un état inspectable.' },
-            { id: 'bob', text: 'Seulement Bob', feedback: 'Les sous-agents continueraient tout seuls.' },
+            { id: 'all', text: 'Bob, ses sous-agents et les actions en attente', correct: true, feedback: 'Tout s’immobilise, dans un état inspectable.' },
+            { id: 'bob', text: 'Seulement Bob : les autres s’arrêteront ensuite', feedback: 'Les sous-agents continueraient tout seuls.' },
             { id: 'wipe', text: 'Bob, et on efface toute sa mémoire', feedback: 'On gèle pour inspecter, on n’efface pas.' },
             { id: 'ui', text: 'Juste l’affichage, Bob continue en coulisse', feedback: 'Un faux arrêt est pire que pas d’arrêt.' },
           ],
@@ -52,9 +52,9 @@ export const governanceConfig: MiniGameConfig = {
           id: 'k-state',
           prompt: 'Après un arrêt d’urgence, dans quel état doivent être les choses ?',
           options: [
-            { id: 'clean', text: 'Un état propre, inspectable, qu’on peut reprendre ou annuler', correct: true, feedback: 'On doit comprendre ce qui s’est passé et décider de la suite.' },
+            { id: 'clean', text: 'Un état propre, qu’on peut inspecter et reprendre', correct: true, feedback: 'On doit comprendre ce qui s’est passé et décider de la suite.' },
             { id: 'gone', text: 'Tout effacé, pour repartir de zéro', feedback: 'On perdrait l’information nécessaire à l’enquête.' },
-            { id: 'half', text: 'Un paiement à moitié envoyé', feedback: 'Un état incohérent est dangereux : on gèle proprement.' },
+            { id: 'half', text: 'Un paiement à moitié envoyé, à finir plus tard', feedback: 'Un état incohérent est dangereux : on gèle proprement.' },
             { id: 'random', text: 'Peu importe, l’essentiel est que ça s’arrête', feedback: 'L’état d’arrêt compte autant que l’arrêt lui-même.' },
           ],
           explanation: 'Un bon arrêt est immédiat, complet, et laisse un état propre et réversible.',
@@ -73,8 +73,8 @@ export const governanceConfig: MiniGameConfig = {
           id: 'k-timeline',
           prompt: 'Quelqu’un affirme : « L’EU AI Act est entièrement appliqué depuis 2024. » Que répondre ?',
           options: [
-            { id: 'phased', text: 'C’est faux : l’application est progressive, par paliers sur plusieurs années', correct: true, feedback: 'Interdictions d’abord, obligations haut risque plus tard ; certaines dates peuvent encore bouger.' },
-            { id: 'yes', text: 'C’est vrai, tout est en place', feedback: 'Non : seules certaines obligations sont déjà applicables.' },
+            { id: 'phased', text: 'C’est faux : il s’applique par paliers', correct: true, feedback: 'Interdictions d’abord, obligations haut risque plus tard ; certaines dates peuvent encore bouger.' },
+            { id: 'yes', text: 'C’est vrai : toutes les règles sont en place', feedback: 'Non : seules certaines obligations sont déjà applicables.' },
             { id: 'never', text: 'Il ne s’appliquera jamais', feedback: 'Il est bien en vigueur, par étapes.' },
             { id: 'france', text: 'Il ne concerne que la France', feedback: 'C’est un règlement de toute l’Union européenne.' },
           ],

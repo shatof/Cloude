@@ -104,6 +104,14 @@ export const level3: LevelDefinition = {
       summary:
         'Le même cerveau peut répondre au réflexe ou prendre le temps de raisonner. Un bon harnais lui donne **de la place pour réfléchir**, **l’habitude de penser avant d’agir**… et **dose l’effort** selon la difficulté.',
       question: 'Comment faire raisonner un modèle, et combien ?',
+      guess: {
+        prompt: 'Bob réussit le calcul quand il réfléchit, puis écrit trois paragraphes pour dire « oui ». Quelle règle lui donner ?',
+        options: [
+          { id: 'a', text: 'Toujours réfléchir au maximum, par prudence.', feedback: 'Utile sur les cas difficiles, mais chaque petit « oui » deviendrait lent et cher.' },
+          { id: 'b', text: 'Doser la réflexion selon la difficulté.', correct: true, feedback: 'Réfléchir coûte du temps et des tokens : on le réserve à ce qui le mérite.' },
+          { id: 'c', text: 'Ne jamais réfléchir, pour aller vite.', feedback: 'C’est comme ça qu’il a répondu 10 centimes.' },
+        ],
+      },
     },
     concept: [
       {
@@ -165,13 +173,13 @@ export const level3: LevelDefinition = {
           choices: [
             {
               id: 'a',
-              text: 'Chaque étape écrite devient du contexte pour la suivante : plus de calcul et un brouillon.',
+              text: 'Chaque étape écrite sert d’appui pour calculer la suivante.',
               correct: true,
               feedback: 'Exact : chaque token produit s’appuie sur les précédents.',
             },
-            { id: 'b', text: 'Le modèle se sent plus motivé.', feedback: 'Pas d’émotions ici : c’est une question de calcul et de contexte.' },
+            { id: 'b', text: 'Le modèle se sent plus motivé quand on lui montre de l’intérêt.', feedback: 'Pas d’émotions ici : c’est une question de calcul et de contexte.' },
             { id: 'c', text: 'Écrire plus de tokens rend le modèle plus savant.', feedback: 'Ses connaissances ne changent pas : c’est le chemin de calcul qui s’allonge.' },
-            { id: 'd', text: 'Cela réentraîne le modèle pendant la réponse.', feedback: 'Aucun réentraînement : les poids restent identiques.' },
+            { id: 'd', text: 'Cela réentraîne un peu le modèle pendant qu’il rédige sa réponse.', feedback: 'Aucun réentraînement : les poids restent identiques.' },
           ],
           explanation: 'La chaîne de raisonnement sert de brouillon : le modèle découpe le problème au lieu de sauter à la réponse.',
         },
@@ -190,15 +198,15 @@ export const level3: LevelDefinition = {
           id: 'q-react',
           prompt: 'Dans le motif ReAct, que fait l’agent entre deux actions ?',
           choices: [
-            { id: 'a', text: 'Il attend que l’utilisateur valide.', feedback: 'Pas forcément : ReAct décrit la boucle interne de l’agent.' },
-            { id: 'b', text: 'Il relance la même action pour être sûr.', feedback: 'Répéter sans réfléchir, c’est l’inverse de ReAct.' },
+            { id: 'a', text: 'Il attend que l’utilisateur valide l’action suivante.', feedback: 'Pas forcément : ReAct décrit la boucle interne de l’agent.' },
+            { id: 'b', text: 'Il relance la même action, pour être sûr du résultat.', feedback: 'Répéter sans réfléchir, c’est l’inverse de ReAct.' },
             {
               id: 'c',
-              text: 'Il observe le résultat, puis écrit une pensée qui décide de la suite.',
+              text: 'Il lit le résultat, puis écrit une pensée pour choisir la suite.',
               correct: true,
               feedback: 'Exact : penser, agir, observer, et on recommence.',
             },
-            { id: 'd', text: 'Il efface son contexte pour repartir à zéro.', feedback: 'Il garde au contraire les observations pour s’ajuster.' },
+            { id: 'd', text: 'Il efface son contexte, pour repartir à zéro à chaque tour.', feedback: 'Il garde au contraire les observations pour s’ajuster.' },
           ],
           explanation: 'ReAct = Reason + Act : chaque action est précédée d’une pensée et suivie d’une observation.',
         },
@@ -209,7 +217,7 @@ export const level3: LevelDefinition = {
             { id: 'a', text: 'Le calcul utilisé pour entraîner le modèle.', feedback: 'Ça, c’est le calcul d’entraînement, pas celui dépensé en répondant.' },
             {
               id: 'b',
-              text: 'Le calcul dépensé au moment de répondre, par exemple en réfléchissant plus longtemps.',
+              text: 'Le calcul dépensé au moment de répondre.',
               correct: true,
               feedback: 'Oui : plus de tokens de réflexion pendant la réponse.',
             },
@@ -233,14 +241,14 @@ export const level3: LevelDefinition = {
           id: 'q-faithful',
           prompt: 'Le raisonnement affiché par un modèle reflète-t-il toujours fidèlement son calcul interne ?',
           choices: [
-            { id: 'a', text: 'Oui, c’est une transcription exacte.', feedback: 'Des travaux de recherche montrent que ce n’est pas garanti.' },
+            { id: 'a', text: 'Oui, c’est la transcription exacte de ce qu’il a calculé.', feedback: 'Des travaux de recherche montrent que ce n’est pas garanti.' },
             {
               id: 'b',
-              text: 'Pas toujours : c’est un texte utile, mais pas une preuve de ce qui s’est réellement passé.',
+              text: 'Pas toujours : c’est un texte utile, pas une preuve.',
               correct: true,
               feedback: 'Exact : il aide, mais on vérifie les résultats.',
             },
-            { id: 'c', text: 'Jamais : il est toujours inventé.', feedback: 'C’est excessif : il est souvent utile et cohérent.' },
+            { id: 'c', text: 'Jamais : il est toujours inventé, juste pour rassurer.', feedback: 'C’est excessif : il est souvent utile et cohérent.' },
             { id: 'd', text: 'Seulement quand il est écrit en anglais.', feedback: 'La langue n’y change rien.' },
           ],
           explanation: 'On vérifie les résultats (tests, sources) plutôt que de se fier au seul raisonnement affiché.',
@@ -251,10 +259,10 @@ export const level3: LevelDefinition = {
           choices: [
             { id: 'a', text: 'Son cerveau a été remplacé par un modèle plus gros.', feedback: 'Non : c’est toujours le même modèle.' },
             { id: 'b', text: 'Il a appris les maths pendant la nuit.', feedback: 'Aucun apprentissage : ses poids n’ont pas bougé.' },
-            { id: 'c', text: 'Il cherche les réponses en ligne en cachette.', feedback: 'Il n’a pas d’outil de recherche Web ici.' },
+            { id: 'c', text: 'Il cherche les réponses en ligne, en cachette, avant de répondre.', feedback: 'Il n’a pas d’outil de recherche Web ici.' },
             {
               id: 'd',
-              text: 'Son harnais lui laisse du temps et de la place pour réfléchir, et dose cet effort.',
+              text: 'Son harnais lui laisse le temps de réfléchir, et dose cet effort.',
               correct: true,
               feedback: 'Exactement : même cerveau, meilleur harnais.',
             },
@@ -282,7 +290,7 @@ export const level3: LevelDefinition = {
         {
           id: 't3-why',
           question: 'Pourquoi réfléchir étape par étape aide-t-il un LLM ?',
-          keywords: ['pourquoi', 'aide', 'ameliore', 'mieux', 'marche', 'fonctionne'],
+          keywords: ['pourquoi', 'reflechir', 'aide', 'ameliore', 'mieux', 'marche', 'fonctionne'],
           answer:
             'Parce qu’un LLM calcule un token à la fois. Sans étapes, il doit « sauter » directement à la réponse en un seul pas de calcul, ce qui marche mal sur les problèmes à plusieurs étapes. En écrivant les étapes, il ajoute du calcul et un contexte intermédiaire sur lequel chaque étape suivante s’appuie. Ses connaissances ne changent pas : c’est le chemin qui s’allonge.',
         },

@@ -100,6 +100,14 @@ export const level4: LevelDefinition = {
       summary:
         'Bob n’est pas moins intelligent qu’avant : il lui manque un **plan**. Découper la mission en étapes **dans le bon ordre**, garder ce plan **sous les yeux**, et le **réviser** quand la réalité change.',
       question: 'Comment un agent planifie-t-il une mission en plusieurs étapes ?',
+      guess: {
+        prompt: 'Bob avait tous les outils nécessaires. Qu’est-ce qui a déraillé en premier ?',
+        options: [
+          { id: 'a', text: 'Il aurait dû tout lancer en même temps, pour aller plus vite.', feedback: 'Impossible ici : on ne commande pas les pizzas avant de savoir combien de personnes viennent.' },
+          { id: 'b', text: 'Il lui manquait un outil.', feedback: 'Message, commande, réservation : tout a fonctionné. C’est l’ordre qui n’allait pas.' },
+          { id: 'c', text: 'Il a agi avant de ranger les étapes dans le bon ordre.', correct: true, feedback: 'Sans date ni salle, les invitations et les pizzas partaient trop tôt.' },
+        ],
+      },
     },
     concept: [
       {
@@ -159,15 +167,15 @@ export const level4: LevelDefinition = {
           id: 'q-why-decompose',
           prompt: 'Pourquoi un agent décompose-t-il une grosse mission en sous-tâches ?',
           choices: [
-            { id: 'a', text: 'Pour consommer plus de tokens.', feedback: 'Ce n’est pas un objectif : c’est même plutôt un coût.' },
+            { id: 'a', text: 'Pour consommer plus de tokens, et donc mieux réfléchir.', feedback: 'Ce n’est pas un objectif : c’est même plutôt un coût.' },
             {
               id: 'b',
-              text: 'Parce que chaque petite étape est plus facile à réussir et à vérifier.',
+              text: 'Parce qu’une petite étape est plus facile à réussir et à vérifier.',
               correct: true,
               feedback: 'Exact : une étape claire se réussit et se vérifie bien mieux qu’un objectif flou.',
             },
             { id: 'c', text: 'Parce que le modèle ne sait faire qu’une seule chose par jour.', feedback: 'Aucune limite de ce genre : c’est une question de fiabilité.' },
-            { id: 'd', text: 'Pour éviter d’utiliser des outils.', feedback: 'Au contraire : chaque sous-tâche utilise souvent un outil.' },
+            { id: 'd', text: 'Pour éviter d’utiliser des outils à chaque étape.', feedback: 'Au contraire : chaque sous-tâche utilise souvent un outil.' },
           ],
           explanation: 'Décomposer transforme un objectif flou en étapes vérifiables.',
         },
@@ -193,13 +201,13 @@ export const level4: LevelDefinition = {
           choices: [
             {
               id: 'a',
-              text: 'À garder le plan sous les yeux de l’agent et à suivre ce qui est fait.',
+              text: 'À garder le plan sous les yeux de l’agent, et à suivre l’avancée.',
               correct: true,
               feedback: 'Exact : rien ne s’oublie, et l’humain peut suivre l’avancement.',
             },
-            { id: 'b', text: 'À remplacer les outils.', feedback: 'Elle organise le travail, mais n’exécute rien.' },
-            { id: 'c', text: 'À entraîner le modèle sur les tâches passées.', feedback: 'Aucun entraînement : c’est un simple document de travail.' },
-            { id: 'd', text: 'À cacher le plan à l’utilisateur.', feedback: 'C’est l’inverse : elle rend le plan visible.' },
+            { id: 'b', text: 'À remplacer les outils quand ils tombent en panne.', feedback: 'Elle organise le travail, mais n’exécute rien.' },
+            { id: 'c', text: 'À entraîner le modèle sur les tâches déjà réussies, pour la suite.', feedback: 'Aucun entraînement : c’est un simple document de travail.' },
+            { id: 'd', text: 'À cacher à l’utilisateur un plan trop compliqué pour lui.', feedback: 'C’est l’inverse : elle rend le plan visible.' },
           ],
           explanation: 'Un plan écrit résiste mieux au temps qu’un plan gardé « en tête ».',
         },
@@ -207,12 +215,12 @@ export const level4: LevelDefinition = {
           id: 'q-replan',
           prompt: 'La salle réservée est annulée. Que doit faire un bon agent ?',
           choices: [
-            { id: 'a', text: 'Continuer le plan comme prévu.', feedback: 'C’est l’erreur de Bob : tout le monde ira dans une salle fermée.' },
-            { id: 'b', text: 'Tout recommencer depuis le sondage des dates.', feedback: 'Inutile : la date reste valable, il suffit de changer la salle.' },
-            { id: 'c', text: 'Abandonner la mission.', feedback: 'Trop radical : le problème est réparable.' },
+            { id: 'a', text: 'Continuer le plan comme prévu : les invitations sont parties.', feedback: 'C’est l’erreur de Bob : tout le monde ira dans une salle fermée.' },
+            { id: 'b', text: 'Tout recommencer depuis le sondage des dates, pour être sûr.', feedback: 'Inutile : la date reste valable, il suffit de changer la salle.' },
+            { id: 'c', text: 'Abandonner la mission et prévenir Inès qu’elle a échoué.', feedback: 'Trop radical : le problème est réparable.' },
             {
               id: 'd',
-              text: 'Garder ce qui est fait, réserver une autre salle et corriger les invitations.',
+              text: 'Garder ce qui est fait, et corriger seulement ce qui en dépend.',
               correct: true,
               feedback: 'Oui : on ne modifie que ce que l’imprévu touche.',
             },
@@ -223,7 +231,7 @@ export const level4: LevelDefinition = {
           id: 'q-granularity',
           prompt: 'Quelle sous-tâche est la mieux formulée ?',
           choices: [
-            { id: 'a', text: '« S’occuper de la nourriture. »', feedback: 'Trop vague : quand est-ce « fini » ?' },
+            { id: 'a', text: '« S’occuper de la nourriture et des boissons pour tout le monde. »', feedback: 'Trop vague : quand est-ce « fini » ?' },
             {
               id: 'b',
               text: '« Commander 13 pizzas pour jeudi 18 h et obtenir la confirmation. »',
@@ -231,7 +239,7 @@ export const level4: LevelDefinition = {
               feedback: 'Précise et vérifiable : on sait exactement quand elle est terminée.',
             },
             { id: 'c', text: '« Ouvrir l’application de livraison. »', feedback: 'Trop petite : c’est un geste, pas une étape utile du plan.' },
-            { id: 'd', text: '« Faire en sorte que la soirée soit réussie. »', feedback: 'C’est la mission entière, pas une sous-tâche.' },
+            { id: 'd', text: '« Faire en sorte que la soirée soit réussie pour toute la promo. »', feedback: 'C’est la mission entière, pas une sous-tâche.' },
           ],
           explanation: 'Une bonne sous-tâche a un résultat clair : on sait dire si elle est faite.',
         },
@@ -239,15 +247,15 @@ export const level4: LevelDefinition = {
           id: 'q-visible',
           prompt: 'Bob affiche son plan à Inès avant de commencer. Quel est l’intérêt ?',
           choices: [
-            { id: 'a', text: 'Aucun, c’est juste pour faire joli.', feedback: 'Il y a un vrai intérêt : corriger avant d’agir.' },
-            { id: 'b', text: 'Cela rend Bob plus rapide.', feedback: 'Pas forcément plus rapide, mais bien plus sûr.' },
+            { id: 'a', text: 'Aucun : c’est juste pour faire joli pendant qu’il travaille.', feedback: 'Il y a un vrai intérêt : corriger avant d’agir.' },
+            { id: 'b', text: 'Cela rend Bob plus rapide : le plan est déjà chargé.', feedback: 'Pas forcément plus rapide, mais bien plus sûr.' },
             {
               id: 'c',
-              text: 'Inès peut corriger le plan avant que des actions irréversibles soient lancées.',
+              text: 'Inès peut corriger le plan avant une action irréversible.',
               correct: true,
               feedback: 'Exact : corriger un plan coûte bien moins cher que d’annuler des actions.',
             },
-            { id: 'd', text: 'Cela empêche toute replanification.', feedback: 'Au contraire, le plan reste modifiable.' },
+            { id: 'd', text: 'Cela empêche toute replanification, donc toute surprise.', feedback: 'Au contraire, le plan reste modifiable.' },
           ],
           explanation: 'Un plan visible permet à l’humain de rattraper les erreurs tôt.',
         },
@@ -255,7 +263,7 @@ export const level4: LevelDefinition = {
           id: 'q-brain',
           prompt: 'Bob ne perd plus le fil depuis qu’il a son carnet de plan. Qu’est-ce qui a changé ?',
           choices: [
-            { id: 'a', text: 'Son modèle a reçu une mémoire plus grande.', feedback: 'Non : c’est toujours le même modèle.' },
+            { id: 'a', text: 'Son modèle a reçu une mémoire plus grande pour les projets.', feedback: 'Non : c’est toujours le même modèle.' },
             {
               id: 'b',
               text: 'Son harnais lui fait écrire, suivre et réviser un plan.',
@@ -302,7 +310,7 @@ export const level4: LevelDefinition = {
         {
           id: 't4-replan',
           question: 'Que faire quand le plan ne marche plus ?',
-          keywords: ['replanifier', 'replanification', 'imprevu', 'changer', 'erreur', 'annule', 'gps'],
+          keywords: ['replanifier', 'replanification', 'marche plus', 'imprevu', 'changer', 'erreur', 'annule', 'gps'],
           answer:
             'Replanifier : garder ce qui est déjà fait, modifier seulement les étapes touchées par l’imprévu, en ajouter si besoin. Comme un GPS qui recalcule l’itinéraire depuis là où tu es, sans te renvoyer au départ. L’erreur classique est de suivre l’ancien plan à l’aveugle.',
         },

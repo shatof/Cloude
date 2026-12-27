@@ -97,6 +97,14 @@ export interface ProblemScene {
   summary: RichText;
   /** Transition vers le concept. */
   question: string;
+  /** « Ton pronostic » : une hypothèse à choisir avant la leçon, sans XP en jeu. */
+  guess: ProblemGuess;
+}
+
+export interface ProblemGuess {
+  prompt: string;
+  /** Trois hypothèses, une seule juste, chacune expliquée. */
+  options: QuizChoice[];
 }
 
 export interface ConceptScreen {
@@ -206,4 +214,6 @@ export interface GlossaryCard {
   rarity: CardRarity;
   /** Clé d'icône (src/sprites/icons.ts). */
   icon: string;
+  /** Carte bonus : gagnée avec une médaille d'arcade, et non en terminant un niveau. */
+  bonus?: boolean;
 }

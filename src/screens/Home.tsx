@@ -1,16 +1,20 @@
 import { useState } from 'react';
-import { LEVELS, getLevel } from '../content/levels';
+import { DailyPanel } from '../arcade/ArcadeHall';
+import { ARCADE_GAMES } from '../arcade/games';
+import { medalOf } from '../arcade/medals';
+import { unlockedGames } from '../arcade/progress';
+import { ALL_CARDS, LEVELS, getLevel } from '../content/levels';
 import { PHASE_LABELS } from '../content/types';
 import { useGame } from '../game/GameContext';
 import { HARNESS_PIECES, getPiece, type HarnessPiece } from '../game/harness';
-import { completedCount, currentLevel, isLevelCompleted, resumePhase } from '../game/state';
+import { completedCount, currentLevel, isLevelCompleted, ownedCards, resumePhase } from '../game/state';
 import { generateFlashcards } from '../game/review';
-import { CARDS } from '../content/levels';
 import { href, navigate } from '../router';
 import { BobSprite } from '../sprites/BobSprite';
 import { pieceIcon } from '../sprites/icons';
 import { silhouette } from '../sprites/pixel';
 import { DialogueBox, ProgressBar, Segments, Typewriter } from '../ui/components';
+import { useRevealOnChange } from '../ui/focus';
 import { Icon, SpriteIcon } from '../ui/Icon';
 import { T } from '../ui/typography';
 import './Home.css';
@@ -55,8 +59,9 @@ function Slot({
 function PieceDetail({ piece, owned }: { piece: HarnessPiece; owned: boolean }) {
   const level = getLevel(piece.levelId);
   const icon = pieceIcon(piece.id);
+  const panel = useRevealOnChange<HTMLDivElement>(piece.id);
   return (
-    <div className={`piece-detail ${owned ? '' : 'piece-detail--locked'}`} aria-live="polite">
+    <div className={`piece-detail ${owned ? '' : 'piece-detail--locked'}`} aria-live="polite" ref={panel} data-reveal>
       <div className="piece-detail__icon">{icon ? <SpriteIcon sprite={owned ? icon : silhouette(icon, 'm')} size={56} /> : null}</div>
       <div className="piece-detail__text">
         <h2>
@@ -92,7 +97,9 @@ export function Home() {
   const selected = getPiece(selectedId) ?? HARNESS_PIECES[0]!;
   const current = currentLevel(save);
   const done = completedCount(save);
-  const flashcards = generateFlashcards(CARDS.filter((c) => save.cards.includes(c.id)));
+  const flashcards = generateFlashcards(ownedCards(save));
+  const medals = ARCADE_GAMES.filter((g) => medalOf(save.arcade, g) > 0).length;
+  const arcadeOpen = unlockedGames(save).length > 0;
   const left = HARNESS_PIECES.filter((p) => p.side === 'left');
   const right = HARNESS_PIECES.filter((p) => p.side === 'right');
   const nextPiece = HARNESS_PIECES.find((p) => !owned.has(p.id));
@@ -134,6 +141,23 @@ export function Home() {
         <button type="button" className="btn" onClick={() => startLevel(current.id)}>
           <Icon name="play" size={12} /> {started ? 'Continuer' : `Jouer le niveau ${current.badge}`}
         </button>
+      ),
+    };
+  } else if (done === LEVELS.length) {
+    dialogue = {
+      text:
+        medals < ARCADE_GAMES.length
+          ? `Mon harnais est complet, et mon cerveau n’a pas changé d’un octet. Il te reste ${ARCADE_GAMES.length - medals} borne${ARCADE_GAMES.length - medals > 1 ? 's' : ''} sans médaille dans la salle d’arcade !`
+          : 'Harnais complet, une médaille sur chaque borne… Il ne nous reste que l’or, le défi du jour et tes cartes à réviser.',
+      actions: (
+        <>
+          <a className="btn" href={href({ name: 'arcade' })}>
+            <Icon name="joystick" size={12} /> Salle d’arcade
+          </a>
+          <a className="btn btn--secondary" href={href({ name: 'review' })}>
+            <Icon name="review" size={12} /> Réviser
+          </a>
+        </>
       ),
     };
   } else {
@@ -198,6 +222,8 @@ export function Home() {
           <div className={`dialogue__actions ${showIntro && !lineDone ? 'dialogue__actions--waiting' : ''}`}>{dialogue.actions}</div>
         </DialogueBox>
 
+        {arcadeOpen ? <DailyPanel compact /> : null}
+
         <section className="frame panel stats" aria-labelledby="stats-title">
           <h2 id="stats-title">Progression</h2>
           <div className="stats__rank">
@@ -216,7 +242,9 @@ export function Home() {
             </div>
             <div>
               <dt>Cartes de glossaire</dt>
-              <dd>{save.cards.length}</dd>
+              <dd>
+                {save.cards.length} / {ALL_CARDS.length}
+              </dd>
             </div>
             <div>
               <dt>Flashcards maîtrisées</dt>
@@ -224,6 +252,16 @@ export function Home() {
                 {save.review.mastered.length} / {flashcards.length}
               </dd>
             </div>
+            {arcadeOpen ? (
+              <div>
+                <dt>
+                  <a href={href({ name: 'arcade' })}>Bornes médaillées</a>
+                </dt>
+                <dd>
+                  {medals} / {ARCADE_GAMES.length}
+                </dd>
+              </div>
+            ) : null}
           </dl>
         </section>
 

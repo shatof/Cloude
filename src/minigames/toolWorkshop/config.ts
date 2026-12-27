@@ -12,7 +12,7 @@ const opt = {
   forum: { id: 'forum', text: '`publier_forum`' },
   event: { id: 'event', text: '`creer_evenement`' },
   search: { id: 'search', text: '`chercher_cours`' },
-  none: { id: 'none', text: 'Aucun outil : répondre directement' },
+  none: { id: 'none', text: 'Aucun outil' },
 };
 
 export const toolWorkshopConfig: MiniGameConfig = {

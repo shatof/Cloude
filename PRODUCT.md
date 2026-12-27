@@ -18,7 +18,9 @@ Délégué *(déduit)* : application statique Vite + React + TypeScript, sans se
 
 ## Product Purpose
 
-GitGudAI apprend l'IA agentique en jouant. Chaque niveau part d'un échec concret de la mascotte, explique le concept qui le résout (3 écrans maximum, une analogie par concept), le fait manipuler dans un mini-jeu, le vérifie par un boss (quiz expliqué) et le récompense par une pièce de harnais, une carte de glossaire et de l'XP.
+GitGudAI apprend l'IA agentique en jouant. Chaque niveau part d'un échec concret de la mascotte, demande un pronostic, explique le concept qui le résout (3 écrans maximum, une analogie par concept), le fait manipuler dans un mini-jeu, le vérifie par un combat de boss (questions expliquées) et le récompense par une pièce de harnais, des cartes de glossaire et de l'XP.
+
+La salle d'arcade prolonge les niveaux : sept vrais jeux, où gagner demande d'avoir compris la notion.
 
 Réussite : l'apprenant sait expliquer pourquoi un agent = modèle + harnais, et quelle pièce du harnais résout quel problème.
 
@@ -31,13 +33,15 @@ La mascotte, Bob Morris, garde le même modèle (« cerveau ») du début à la 
 - Parcours de 13 niveaux (0 à 12) + un boss final, débloqués dans l'ordre.
 - Format identique pour chaque niveau : problème → concept → mini-jeu → boss → récompense.
 - Mécaniques transversales : accueil avec la mascotte équipée, carte des niveaux avec progression et XP, collection de cartes de glossaire, mode révision (flashcards générées depuis les cartes), sauvegarde dans le navigateur.
-- Le contenu des niveaux 2 à 12 et du boss final sera ajouté un par un après la première étape.
+- Salle d'arcade : 7 bornes, chacune allumée par un niveau terminé, avec médailles, trophées et défi du jour.
+- Les 14 niveaux et les 7 bornes sont complets.
 
 ## Capabilities and Constraints
 
 - Cœur entièrement simulé et déterministe : le jeu est 100 % jouable sans réseau ni modèle.
 - Couche « IA réelle » optionnelle et isolée, pour trois usages seulement : tuteur de la mascotte, évaluation du boss final, labo de prompt injection (niveau 11). Sans modèle connecté, ces usages basculent sur des réponses prédéfinies.
 - Le score et l'XP ne dépendent jamais de la couche IA *(déduit, pour garder la progression déterministe)*.
+- L'arcade est facultative : aucun niveau ne demande d'y jouer.
 - Langue : français uniquement.
 
 ## Brand Commitments
@@ -55,6 +59,7 @@ Aucun contenu réel (témoignages, chiffres d'usage) : ne pas en inventer. Les s
 1. Le modèle ne change jamais ; chaque progrès vient du harnais.
 2. Chaque concept naît d'un échec concret de Bob.
 3. Court, manipulable, vérifié : expliquer, faire manipuler, puis tester avec des explications.
+   Une question se gagne en comprenant, jamais en devinant : ni la longueur, ni la place, ni le gras ne trahissent la bonne réponse.
 4. Rigueur avant tout : chaque affirmation technique doit rester vraie fin 2026.
 5. L'IA réelle est un bonus, jamais une dépendance.
 

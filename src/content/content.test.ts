@@ -65,6 +65,18 @@ describe.each(playable.map((l) => [l.id, l] as const))('Format du niveau %s', (_
     expect(content.problem.steps.length).toBeLessThanOrEqual(12);
   });
 
+  it('le problème propose trois hypothèses expliquées, une seule juste', () => {
+    const { guess } = content.problem;
+    expect(guess.options).toHaveLength(3);
+    expect(guess.options.filter((o) => o.correct)).toHaveLength(1);
+    expect(wordCount(guess.prompt)).toBeLessThanOrEqual(24);
+    for (const o of guess.options) {
+      expect(wordCount(o.text)).toBeLessThanOrEqual(16);
+      expect(wordCount(o.feedback)).toBeGreaterThan(5);
+      expect(wordCount(o.feedback)).toBeLessThanOrEqual(30);
+    }
+  });
+
   it('le concept tient en 3 écrans courts, chacun avec une analogie', () => {
     expect(content.concept.length).toBeGreaterThanOrEqual(1);
     expect(content.concept.length).toBeLessThanOrEqual(3);
@@ -113,6 +125,35 @@ describe.each(playable.map((l) => [l.id, l] as const))('Format du niveau %s', (_
       expect(e.keywords.length).toBeGreaterThan(0);
       for (const k of e.keywords) expect(k).toBe(k.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase());
     }
+  });
+});
+
+describe('Choix multiples', () => {
+  type Choice = { text: string; correct?: boolean };
+  const goodLength = (choices: Choice[]) => choices.find((c) => c.correct)?.text.length ?? 0;
+  const otherLengths = (choices: Choice[]) => choices.filter((c) => !c.correct).map((c) => c.text.length);
+  /** Vrai si la bonne réponse se repère sans lire : c'est nettement la plus longue. */
+  const isLongest = (choices: Choice[]) => goodLength(choices) > Math.max(...otherLengths(choices)) + 3;
+
+  it('ne trahissent pas la bonne réponse par sa longueur', () => {
+    const quizzes = playable.map((l) => ({ id: l.id, sets: l.content.boss.questions.map((q) => ({ id: q.id, choices: q.choices as Choice[] })) }));
+    for (const { id, sets } of quizzes) {
+      expect(sets.filter((s) => isLongest(s.choices)).length / sets.length, `${id} : la plus longue est trop souvent la bonne`).toBeLessThanOrEqual(0.5);
+      for (const s of sets) {
+        const others = otherLengths(s.choices);
+        const average = others.reduce((a, b) => a + b, 0) / others.length;
+        expect(goodLength(s.choices) / average, `${id}/${s.id}`).toBeLessThanOrEqual(1.5);
+      }
+    }
+    const guesses = playable.map((l) => l.content.problem.guess.options as Choice[]);
+    expect(guesses.filter(isLongest).length / guesses.length).toBeLessThanOrEqual(0.4);
+  });
+});
+
+describe('Pronostics', () => {
+  it('ne placent pas toujours la bonne hypothèse au même endroit', () => {
+    const places = playable.map((l) => l.content.problem.guess.options.findIndex((o) => o.correct));
+    for (const place of [0, 1, 2]) expect(places.filter((p) => p === place).length).toBeGreaterThanOrEqual(3);
   });
 });
 

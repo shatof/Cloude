@@ -1,0 +1,564 @@
+/* Mission longue */
+
+.mis {
+  display: grid;
+  gap: 14px;
+}
+
+.mis .game-bar__stats {
+  flex: 1;
+  align-items: start;
+}
+
+.mis__context {
+  display: grid;
+  gap: 4px;
+  min-width: 300px;
+  font-size: 0.85rem;
+}
+
+.mis__penalty {
+  color: var(--coral);
+}
+
+.mis__path {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 4px 0 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.mis__node {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: var(--surface);
+  color: var(--steel);
+  box-shadow: inset 0 0 0 2px var(--slate);
+}
+
+.mis__node + .mis__node::before {
+  content: '';
+  position: absolute;
+  right: 100%;
+  top: 14px;
+  width: 14px;
+  height: 4px;
+  background: var(--slate);
+}
+
+.mis__node--done {
+  background: var(--green);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--lime);
+}
+
+.mis__node--now {
+  background: var(--gold);
+  color: var(--ink);
+  box-shadow: inset 0 -4px 0 0 var(--coral);
+}
+
+.mis__end {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 20px;
+  min-height: 420px;
+}
+
+/* --- Face à l'obstacle ---------------------------------------------------- */
+
+.duel {
+  display: grid;
+  grid-template-columns: auto minmax(200px, 1fr) auto;
+  gap: 24px;
+  align-items: end;
+  min-height: 236px;
+  padding: 16px 24px 14px;
+  background: var(--surface);
+  box-shadow:
+    inset 0 0 0 2px var(--night),
+    inset 0 -32px 0 0 var(--night);
+}
+
+.duel__bob,
+.duel__foe {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: end;
+  gap: 14px;
+}
+
+.duel__foe {
+  gap: 24px;
+}
+
+.duel__foe-info {
+  display: grid;
+  gap: 10px;
+  width: 300px;
+}
+
+.duel__foe .meter {
+  padding: 8px 10px;
+  background: var(--ink);
+}
+
+@media (max-width: 1080px) {
+  .duel {
+    grid-template-columns: auto minmax(170px, 1fr) auto;
+    gap: 14px;
+    padding-inline: 14px;
+  }
+  .duel__bob,
+  .duel__foe {
+    gap: 12px;
+  }
+  .duel__foe-info {
+    width: 220px;
+  }
+}
+
+@media (max-width: 1000px) {
+  .duel__foe-info {
+    width: 200px;
+  }
+}
+
+/* Plus assez large pour trois colonnes : le bouton de fin de tour passe dessous. */
+@media (max-width: 920px) {
+  .duel {
+    grid-template-columns: auto 1fr;
+  }
+  .duel__foe {
+    justify-content: end;
+  }
+  .duel__mid {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}
+
+.duel__counters {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.duel__counters > div {
+  display: grid;
+  justify-items: center;
+  min-width: 104px;
+  padding: 6px 12px 8px;
+  background: var(--ink);
+  color: var(--steel);
+  box-shadow: inset 0 0 0 2px var(--slate);
+}
+
+.duel__counters dt {
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.duel__counters dd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+}
+
+.duel__energy dd {
+  color: var(--gold);
+}
+
+.duel__block--on {
+  box-shadow: inset 0 0 0 2px var(--lime);
+}
+
+.duel__block--on dd {
+  color: var(--lime);
+}
+
+.duel__mid {
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 8px;
+  height: 100%;
+}
+
+.duel__mid .key {
+  background: var(--ink);
+}
+
+.duel__piles {
+  color: var(--steel);
+  font-size: 0.85rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.duel__powers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.duel__powers li {
+  padding: 2px 8px;
+  background: var(--ink);
+  color: var(--cyan);
+  font-size: 0.85rem;
+}
+
+.duel__intent {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: center;
+  min-height: 78px;
+  padding: 8px 12px;
+  background: var(--ink);
+  color: var(--coral);
+  box-shadow: inset 0 0 0 2px var(--coral);
+}
+
+.duel__intent p {
+  display: grid;
+  line-height: 1.25;
+  color: var(--paper);
+}
+
+.duel__intent b {
+  font-weight: 600;
+}
+
+.duel__intent .muted {
+  font-size: 0.85rem;
+}
+
+.duel__real {
+  color: var(--steel);
+}
+
+.duel__safe {
+  color: var(--lime);
+}
+
+.duel__log {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  margin: 0 0 auto;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+
+.duel__event {
+  padding: 3px 10px;
+  background: var(--ink);
+  line-height: 1.3;
+  animation: event-in 180ms steps(4) both;
+}
+
+@keyframes event-in {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+}
+
+.duel__event--travail {
+  color: var(--gold);
+}
+.duel__event--verif {
+  color: var(--lime);
+}
+.duel__event--doute,
+.duel__event--debordement {
+  color: var(--coral);
+}
+.duel__event--contexte {
+  color: var(--cyan);
+}
+
+.mis-shake {
+  animation: mis-shake 220ms steps(4);
+}
+
+@keyframes mis-shake {
+  25% {
+    transform: translateX(-8px);
+  }
+  50% {
+    transform: translateX(8px);
+  }
+  75% {
+    transform: translateX(-4px);
+  }
+}
+
+/* --- Cartes --------------------------------------------------------------- */
+
+.hand {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 5), minmax(0, 176px));
+  justify-content: center;
+  gap: 10px;
+  min-height: 214px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mcard {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto auto 1fr auto;
+  justify-items: center;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  min-height: 210px;
+  padding: 0 0 8px;
+  border: 0;
+  background: var(--surface);
+  color: var(--paper);
+  text-align: center;
+  cursor: pointer;
+  box-shadow:
+    inset 0 0 0 2px var(--slate),
+    inset 0 -4px 0 0 var(--ink);
+  transition: transform 120ms steps(3);
+}
+
+.mcard:hover:not(:disabled),
+.mcard:focus-visible {
+  transform: translateY(-8px);
+}
+
+.mcard:disabled {
+  color: var(--steel);
+  background: var(--ink);
+  cursor: not-allowed;
+}
+
+.mcard--picked {
+  background: var(--night);
+  box-shadow: inset 0 0 0 4px var(--gold);
+}
+
+.mcard__head {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 6px 10px;
+  color: var(--ink);
+  font-size: 1.05rem;
+  line-height: 1.2;
+}
+
+.mcard__head--travail {
+  background: var(--gold);
+}
+.mcard__head--controle {
+  background: var(--lime);
+}
+.mcard__head--contexte {
+  background: var(--cyan);
+}
+.mcard__head--moteur {
+  background: var(--coral);
+}
+
+.mcard:disabled .mcard__head,
+.mcard--junk .mcard__head {
+  background: var(--slate);
+  color: var(--ink);
+}
+
+.mcard:disabled .mcard__head {
+  background: var(--night);
+  color: var(--steel);
+}
+
+.mcard__cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.mcard__icon {
+  padding-top: 8px;
+  color: var(--paper);
+}
+
+.mcard:disabled .mcard__icon {
+  color: var(--slate);
+}
+
+.mcard__name {
+  padding: 0 8px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.mcard__text {
+  padding: 0 10px;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  color: var(--steel);
+}
+
+.mcard__text strong {
+  color: var(--paper);
+}
+
+.mcard:disabled .mcard__text strong {
+  color: var(--steel);
+}
+
+.mcard__real {
+  display: block;
+  margin-top: 4px;
+  color: var(--coral);
+}
+
+.mcard__real--up {
+  color: var(--lime);
+}
+
+.mcard__kind {
+  font-size: 0.8rem;
+  color: var(--steel);
+}
+
+.mcard__key {
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  width: 24px;
+  margin-left: -12px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 1.1rem;
+}
+
+.mis-choice {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+
+.mis-choice > p {
+  max-width: 72ch;
+}
+
+.mis-choice__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  width: 100%;
+}
+
+.mis-choice__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+.mis-choice__grid .mcard {
+  max-width: 200px;
+}
+
+.pause-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pause-option {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  padding: 24px 18px;
+  border: 0;
+  background: var(--surface);
+  color: var(--paper);
+  text-align: center;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 2px var(--slate);
+}
+
+.pause-option:hover:not(:disabled) {
+  background: var(--night);
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+
+.pause-option:disabled {
+  background: var(--ink);
+  color: var(--steel);
+  cursor: not-allowed;
+}
+
+.pause-option b {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--gold);
+}
+
+.pause-option:disabled b {
+  color: var(--steel);
+}
+
+.pause-option .key {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+}
+
+.deck summary {
+  color: var(--steel);
+  cursor: pointer;
+}
+
+.deck ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deck li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

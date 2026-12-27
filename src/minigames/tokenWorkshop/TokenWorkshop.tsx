@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { useGame } from '../../game/GameContext';
 import { createRng } from '../../game/random';
+import { focusOnArrival } from '../../ui/focus';
 import { Icon } from '../../ui/Icon';
 import { T } from '../../ui/typography';
-import { RoundHeader, type MiniGameProps } from '../shared';
+import { RoundHeader, RoundZone, StepZone, type MiniGameProps } from '../shared';
 import {
   CUT_WORDS,
   NEXT_TOKEN_ROUNDS,
@@ -77,64 +78,71 @@ function CutRound({ onDone }: { onDone: (score: number) => void }) {
         <span className="vocab__more">+ toutes les lettres seules</span>
       </div>
 
-      <div className="cutter" role="group" aria-label={`Mot à découper : ${word}`}>
-        {chars.map((ch, i) => (
-          <span key={i} className="cutter__unit">
-            <span className={`cutter__letter ${checked !== null ? `cutter__letter--${CHIP_COLORS[tokenIndexAt(tokens, i) % CHIP_COLORS.length]}` : ''}`}>
-              {ch}
-            </span>
-            {i < chars.length - 1 ? (
-              <button
-                type="button"
-                className={`cutter__gap ${cuts.includes(i + 1) ? 'cutter__gap--on' : ''} ${checked !== null && expected.includes(i + 1) ? 'cutter__gap--expected' : ''}`}
-                onClick={() => toggle(i + 1)}
-                aria-pressed={cuts.includes(i + 1)}
-                aria-label={`Couper entre « ${ch} » et « ${chars[i + 1]} »`}
-                disabled={checked !== null}
-              />
-            ) : null}
-          </span>
-        ))}
-      </div>
-
-      {checked === null ? (
-        <div className="mg-actions">
-          <button type="button" className="btn" onClick={validate}>
-            <Icon name="check" size={12} /> Valider la découpe
-          </button>
-          <span className="muted">
-            {cuts.length} coupure{cuts.length > 1 ? 's' : ''} : {cuts.length + 1} token{cuts.length ? 's' : ''}. Aucune coupure, c’est permis.
-          </span>
-        </div>
-      ) : (
-        <div className={`mg-feedback ${checked === 1 ? 'mg-feedback--good' : 'mg-feedback--bad'}`} role="status">
-          <p>
-            {checked === 1 ? 'Découpe parfaite !' : `Pas tout à fait (${Math.round(checked * 100)} %).`} Bob voit{' '}
-            <b>
-              {tokens.length} token{tokens.length > 1 ? 's' : ''}
-            </b>{' '}
-            pour {chars.length} caractères :
-          </p>
-          <div className="token-row">
-            {tokens.map((t, i) => (
-              <span key={i} className={`token-chip ${CHIP_COLORS[i % CHIP_COLORS.length]}`}>
-                <span>{t}</span>
-                <small className="data">#{tokenId(t)}</small>
+      <StepZone step={wordIndex} label={`Mot ${wordIndex + 1} sur ${CUT_WORDS.length}`}>
+        <div
+          className="cutter"
+          role="group"
+          aria-label={`Mot à découper : ${word}`}
+          style={{ '--letters': chars.length } as React.CSSProperties}
+        >
+          {chars.map((ch, i) => (
+            <span key={i} className="cutter__unit">
+              <span className={`cutter__letter ${checked !== null ? `cutter__letter--${CHIP_COLORS[tokenIndexAt(tokens, i) % CHIP_COLORS.length]}` : ''}`}>
+                {ch}
               </span>
-            ))}
-          </div>
-          <p className="muted">
-            {word === 'bonjour'
-              ? 'Un mot très fréquent tient souvent en un seul token.'
-              : word.startsWith('arri')
-                ? 'Pour compter les « r », Bob devrait savoir ce que contient chaque numéro : #… ne dit rien des lettres !'
-                : 'Un mot rare est découpé en morceaux plus courants.'}
-          </p>
-          <button type="button" className="btn" onClick={next} autoFocus>
-            {wordIndex + 1 < CUT_WORDS.length ? 'Mot suivant' : 'Manche suivante'} <Icon name="arrow-right" size={12} />
-          </button>
+              {i < chars.length - 1 ? (
+                <button
+                  type="button"
+                  className={`cutter__gap ${cuts.includes(i + 1) ? 'cutter__gap--on' : ''} ${checked !== null && expected.includes(i + 1) ? 'cutter__gap--expected' : ''}`}
+                  onClick={() => toggle(i + 1)}
+                  aria-pressed={cuts.includes(i + 1)}
+                  aria-label={`Couper entre « ${ch} » et « ${chars[i + 1]} »`}
+                  disabled={checked !== null}
+                />
+              ) : null}
+            </span>
+          ))}
         </div>
-      )}
+
+        {checked === null ? (
+          <div className="mg-actions">
+            <button type="button" className="btn" onClick={validate}>
+              <Icon name="check" size={12} /> Valider la découpe
+            </button>
+            <span className="muted">
+              {cuts.length} coupure{cuts.length > 1 ? 's' : ''} : {cuts.length + 1} token{cuts.length ? 's' : ''}. Aucune coupure, c’est permis.
+            </span>
+          </div>
+        ) : (
+          <div className={`mg-feedback ${checked === 1 ? 'mg-feedback--good' : 'mg-feedback--bad'}`} role="status">
+            <p>
+              {checked === 1 ? 'Découpe parfaite !' : `Pas tout à fait (${Math.round(checked * 100)} %).`} Bob voit{' '}
+              <b>
+                {tokens.length} token{tokens.length > 1 ? 's' : ''}
+              </b>{' '}
+              pour {chars.length} caractères :
+            </p>
+            <div className="token-row">
+              {tokens.map((t, i) => (
+                <span key={i} className={`token-chip ${CHIP_COLORS[i % CHIP_COLORS.length]}`}>
+                  <span>{t}</span>
+                  <small className="data">#{tokenId(t)}</small>
+                </span>
+              ))}
+            </div>
+            <p className="muted">
+              {word === 'bonjour'
+                ? 'Un mot très fréquent tient souvent en un seul token.'
+                : word.startsWith('arri')
+                  ? 'Pour compter les « r », Bob devrait savoir ce que contient chaque numéro : #… ne dit rien des lettres !'
+                  : 'Un mot rare est découpé en morceaux plus courants.'}
+            </p>
+            <button type="button" className="btn" onClick={next} ref={focusOnArrival}>
+              {wordIndex + 1 < CUT_WORDS.length ? 'Mot suivant' : 'Manche suivante'} <Icon name="arrow-right" size={12} />
+            </button>
+          </div>
+        )}
+      </StepZone>
     </div>
   );
 }
@@ -179,7 +187,11 @@ function PredictRound({ onDone }: { onDone: (score: number) => void }) {
   };
 
   if (showTemp) {
-    return <TemperatureLab onDone={() => onDone(scores.reduce((a, b) => a + b, 0) / scores.length)} />;
+    return (
+      <StepZone step={NEXT_TOKEN_ROUNDS.length} label="Bonus : la température">
+        <TemperatureLab onDone={() => onDone(scores.reduce((a, b) => a + b, 0) / scores.length)} />
+      </StepZone>
+    );
   }
 
   return (
@@ -188,36 +200,38 @@ function PredictRound({ onDone }: { onDone: (score: number) => void }) {
         À toi d’être le LLM : choisis le token suivant <b>le plus probable</b>. Tu marques des points selon sa probabilité. (Phrase {roundIndex + 1} /{' '}
         {NEXT_TOKEN_ROUNDS.length})
       </p>
-      <p className="sentence">
-        <T>{round.context}</T> <span className="sentence__blank">{picked ?? ''}</span>
-      </p>
-      <div className="options-grid">
-        {round.options.map((o) => {
-          const state = picked ? (o.p === best ? 'opt--best' : o.token === picked ? 'opt--picked' : '') : '';
-          return (
-            <button key={o.token} type="button" className={`opt ${state}`} onClick={() => pick(o.token)} disabled={Boolean(picked)}>
-              <span>{o.token}</span>
-              {picked ? (
-                <span className="opt__bar" aria-label={`probabilité ${Math.round(o.p * 100)} %`}>
-                  <span style={{ width: `${Math.round((o.p / best) * 100)}%` }} />
-                  <b>{Math.round(o.p * 100)} %</b>
-                </span>
-              ) : null}
-            </button>
-          );
-        })}
-      </div>
-      {picked ? (
-        <div className="mg-feedback" role="status">
-          <p>
-            <T>{round.note}</T>
-          </p>
-          <p className="muted">Points : {Math.round(pickScore(round, picked) * 100)} / 100.</p>
-          <button type="button" className="btn" onClick={next} autoFocus>
-            {roundIndex + 1 < NEXT_TOKEN_ROUNDS.length ? 'Phrase suivante' : 'Jouer avec la température'} <Icon name="arrow-right" size={12} />
-          </button>
+      <StepZone step={roundIndex} label={`Phrase ${roundIndex + 1} sur ${NEXT_TOKEN_ROUNDS.length}`}>
+        <p className="sentence">
+          <T>{round.context}</T> <span className="sentence__blank">{picked ?? ''}</span>
+        </p>
+        <div className="options-grid">
+          {round.options.map((o) => {
+            const state = picked ? (o.p === best ? 'opt--best' : o.token === picked ? 'opt--picked' : '') : '';
+            return (
+              <button key={o.token} type="button" className={`opt ${state}`} onClick={() => pick(o.token)} disabled={Boolean(picked)}>
+                <span>{o.token}</span>
+                {picked ? (
+                  <span className="opt__bar" aria-label={`probabilité ${Math.round(o.p * 100)} %`}>
+                    <span style={{ width: `${Math.round((o.p / best) * 100)}%` }} />
+                    <b>{Math.round(o.p * 100)} %</b>
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
         </div>
-      ) : null}
+        {picked ? (
+          <div className="mg-feedback" role="status">
+            <p>
+              <T>{round.note}</T>
+            </p>
+            <p className="muted">Points : {Math.round(pickScore(round, picked) * 100)} / 100.</p>
+            <button type="button" className="btn" onClick={next} ref={focusOnArrival}>
+              {roundIndex + 1 < NEXT_TOKEN_ROUNDS.length ? 'Phrase suivante' : 'Jouer avec la température'} <Icon name="arrow-right" size={12} />
+            </button>
+          </div>
+        ) : null}
+      </StepZone>
     </div>
   );
 }
@@ -386,43 +400,45 @@ function WindowRound({ onDone }: { onDone: (score: number) => void }) {
       </div>
 
       {allSent ? (
-        <div className="mg-quiz">
-          <p className="mg-quiz__prompt">
-            <T>{question.prompt}</T>
-          </p>
-          <div className="options-grid options-grid--stack">
-            {question.options.map((o, i) => {
-              const state = picked === null ? '' : i === question.answer ? 'opt--best' : i === picked ? 'opt--wrong' : '';
-              return (
-                <button key={o} type="button" className={`opt ${state}`} onClick={() => answer(i)} disabled={picked !== null}>
-                  <T>{o}</T>
-                </button>
-              );
-            })}
-          </div>
-          {picked !== null ? (
-            <div className={`mg-feedback ${picked === question.answer ? 'mg-feedback--good' : 'mg-feedback--bad'}`} role="status">
-              <p>
-                <T>{question.why}</T>
-              </p>
-              <button
-                type="button"
-                className="btn"
-                autoFocus
-                onClick={() => {
-                  if (qIndex + 1 < WINDOW_QUESTIONS.length) {
-                    setQIndex(qIndex + 1);
-                    setPicked(null);
-                  } else {
-                    onDone(correct / WINDOW_QUESTIONS.length);
-                  }
-                }}
-              >
-                {qIndex + 1 < WINDOW_QUESTIONS.length ? 'Question suivante' : 'Terminer'} <Icon name="arrow-right" size={12} />
-              </button>
+        <StepZone step={qIndex + 1} label={`Question ${qIndex + 1} sur ${WINDOW_QUESTIONS.length}`}>
+          <div className="mg-quiz">
+            <p className="mg-quiz__prompt">
+              <T>{question.prompt}</T>
+            </p>
+            <div className="options-grid options-grid--stack">
+              {question.options.map((o, i) => {
+                const state = picked === null ? '' : i === question.answer ? 'opt--best' : i === picked ? 'opt--wrong' : '';
+                return (
+                  <button key={o} type="button" className={`opt ${state}`} onClick={() => answer(i)} disabled={picked !== null}>
+                    <T>{o}</T>
+                  </button>
+                );
+              })}
             </div>
-          ) : null}
-        </div>
+            {picked !== null ? (
+              <div className={`mg-feedback ${picked === question.answer ? 'mg-feedback--good' : 'mg-feedback--bad'}`} role="status">
+                <p>
+                  <T>{question.why}</T>
+                </p>
+                <button
+                  type="button"
+                  className="btn"
+                  ref={focusOnArrival}
+                  onClick={() => {
+                    if (qIndex + 1 < WINDOW_QUESTIONS.length) {
+                      setQIndex(qIndex + 1);
+                      setPicked(null);
+                    } else {
+                      onDone(correct / WINDOW_QUESTIONS.length);
+                    }
+                  }}
+                >
+                  {qIndex + 1 < WINDOW_QUESTIONS.length ? 'Question suivante' : 'Terminer'} <Icon name="arrow-right" size={12} />
+                </button>
+              </div>
+            ) : null}
+          </div>
+        </StepZone>
       ) : null}
     </div>
   );
@@ -448,9 +464,11 @@ export function TokenWorkshop({ onFinish }: MiniGameProps) {
   return (
     <div className="mg">
       <RoundHeader title="L’atelier des tokens" rounds={ROUNDS} current={round} scores={scores} />
-      {round === 0 ? <CutRound onDone={done} /> : null}
-      {round === 1 ? <PredictRound onDone={done} /> : null}
-      {round === 2 ? <WindowRound onDone={done} /> : null}
+      <RoundZone round={round} title={ROUNDS[round] ?? ''}>
+        {round === 0 ? <CutRound onDone={done} /> : null}
+        {round === 1 ? <PredictRound onDone={done} /> : null}
+        {round === 2 ? <WindowRound onDone={done} /> : null}
+      </RoundZone>
     </div>
   );
 }

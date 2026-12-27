@@ -111,6 +111,14 @@ export const level7: LevelDefinition = {
       summary:
         'Le cerveau de Bob n’a pas changé depuis le niveau 0. Ce qui manque, c’est l’**armature** : savoir **s’arrêter**, **résumer** quand le contexte déborde, **demander la permission**, travailler dans un **bac à sable**, déclencher des **automatismes** et **vérifier** avant d’annoncer un succès.',
       question: 'Comment monte-t-on un harnais fiable ?',
+      guess: {
+        prompt: 'Trois échecs très différents. Qu’ont-ils en commun ?',
+        options: [
+          { id: 'a', text: 'Karim a mal formulé sa demande, à chaque fois.', feedback: 'Sa demande était claire. Une consigne mieux écrite aide, mais elle ne remplace pas une barrière.' },
+          { id: 'b', text: 'Bob code mal, il lui faudrait un meilleur modèle.', feedback: 'Un excellent codeur peut aussi tourner en rond ou vider le mauvais dossier, si rien ne l’en empêche.' },
+          { id: 'c', text: 'Autour de Bob, rien ne l’a arrêté ni vérifié.', correct: true, feedback: 'Arrêt, permissions, vérification : tout cela se règle dans le harnais, pas dans le cerveau.' },
+        ],
+      },
     },
     concept: [
       {
@@ -170,15 +178,15 @@ export const level7: LevelDefinition = {
           id: 'q-stop',
           prompt: 'À quoi servent les conditions d’arrêt d’une boucle d’agent ?',
           choices: [
-            { id: 'a', text: 'À rendre le modèle plus rapide.', feedback: 'Elles ne changent pas sa vitesse : elles bornent la mission.' },
+            { id: 'a', text: 'À rendre le modèle plus rapide quand la mission est urgente.', feedback: 'Elles ne changent pas sa vitesse : elles bornent la mission.' },
             {
               id: 'b',
-              text: 'À garantir que la boucle s’arrête : réponse finale, tours, budget ou durée maximum.',
+              text: 'À garantir qu’elle s’arrête : tours, budget ou durée maximum.',
               correct: true,
               feedback: 'Exact : sans elles, une boucle peut tourner sans fin.',
             },
             { id: 'c', text: 'À couper l’accès à Internet.', feedback: 'Ça, c’est plutôt le rôle de la sandbox.' },
-            { id: 'd', text: 'À arrêter le modèle dès qu’il hésite.', feedback: 'Hésiter fait partie du travail : on arrête sur des critères précis.' },
+            { id: 'd', text: 'À arrêter le modèle dès qu’il hésite entre deux solutions.', feedback: 'Hésiter fait partie du travail : on arrête sur des critères précis.' },
           ],
           explanation: 'Réponse finale, tours, budget, durée, détection des boucles : la mission a toujours une fin.',
         },
@@ -186,7 +194,7 @@ export const level7: LevelDefinition = {
           id: 'q-compaction',
           prompt: 'Que fait la compaction quand le contexte est presque plein ?',
           choices: [
-            { id: 'a', text: 'Elle efface tout et recommence.', feedback: 'L’agent perdrait tout son travail.' },
+            { id: 'a', text: 'Elle efface tout et recommence la mission depuis le début.', feedback: 'L’agent perdrait tout son travail.' },
             { id: 'b', text: 'Elle compresse les fichiers du projet.', feedback: 'Elle agit sur le contexte, pas sur les fichiers.' },
             {
               id: 'c',
@@ -208,7 +216,7 @@ export const level7: LevelDefinition = {
               correct: true,
               feedback: 'Exact : une action risquée et difficile à annuler passe par un humain.',
             },
-            { id: 'b', text: 'L’exécuter : Bob sait ce qu’il fait.', feedback: 'C’est la devise du Bulldozer.' },
+            { id: 'b', text: 'L’exécuter : Bob connaît git, il sait ce qu’il fait.', feedback: 'C’est la devise du Bulldozer.' },
             { id: 'c', text: 'L’exécuter, puis prévenir Karim.', feedback: 'Trop tard : l’historique est déjà écrasé.' },
             { id: 'd', text: 'Changer de modèle.', feedback: 'Le problème est une règle manquante, pas le cerveau.' },
           ],
@@ -237,12 +245,12 @@ export const level7: LevelDefinition = {
             { id: 'a', text: 'Le hook est plus poli.', feedback: 'La politesse n’a rien à voir là-dedans.' },
             {
               id: 'b',
-              text: 'Le hook s’exécute à coup sûr ; une consigne peut être oubliée.',
+              text: 'Le hook s’exécute à coup sûr ; une consigne peut s’oublier.',
               correct: true,
               feedback: 'Exact : c’est du code lancé par le harnais, pas une demande au modèle.',
             },
-            { id: 'c', text: 'Le hook remplace les tests.', feedback: 'Il les complète, il ne les remplace pas.' },
-            { id: 'd', text: 'Le hook rend le modèle plus intelligent.', feedback: 'Le modèle ne change pas.' },
+            { id: 'c', text: 'Le hook remplace les tests, qui deviennent inutiles.', feedback: 'Il les complète, il ne les remplace pas.' },
+            { id: 'd', text: 'Le hook rend le modèle plus intelligent à chaque passage.', feedback: 'Le modèle ne change pas.' },
           ],
           explanation: 'Ce qui doit arriver à chaque fois se confie à un hook, pas à la mémoire du modèle.',
         },
@@ -251,7 +259,7 @@ export const level7: LevelDefinition = {
           prompt: 'Bob annonce : « C’est corrigé ! ». Que doit faire le harnais ?',
           choices: [
             { id: 'a', text: 'Le croire : il a l’air sûr de lui.', feedback: 'L’assurance n’est pas une preuve.' },
-            { id: 'b', text: 'Lui demander s’il en est vraiment sûr.', feedback: 'Il dira probablement oui, à tort ou à raison.' },
+            { id: 'b', text: 'Lui demander s’il en est vraiment sûr, et le croire.', feedback: 'Il dira probablement oui, à tort ou à raison.' },
             {
               id: 'c',
               text: 'Lancer les tests avant d’accepter la réponse.',
@@ -266,12 +274,12 @@ export const level7: LevelDefinition = {
           id: 'q-brain',
           prompt: 'Même modèle, même mission : la réussite passe de 15 % à 95 %. Pourquoi ?',
           choices: [
-            { id: 'a', text: 'Le modèle a appris de ses erreurs entre deux essais.', feedback: 'Ses poids n’ont pas bougé d’un iota.' },
-            { id: 'b', text: 'Karim a simplifié la mission.', feedback: 'La mission est restée la même.' },
+            { id: 'a', text: 'Le modèle a retenu ses erreurs d’un essai à l’autre, comme un élève.', feedback: 'Ses poids n’ont pas bougé d’un iota.' },
+            { id: 'b', text: 'Karim a simplifié la mission entre les deux mesures.', feedback: 'La mission est restée la même.' },
             { id: 'c', text: 'C’est de la chance.', feedback: 'La simulation est identique à chaque fois : seul le harnais varie.' },
             {
               id: 'd',
-              text: 'Le harnais a changé : arrêt, compaction, permissions, sandbox, hooks, vérification.',
+              text: 'Le harnais a changé : arrêt, permissions, sandbox, vérification.',
               correct: true,
               feedback: 'Exactement : c’est tout l’objet du harness engineering.',
             },

@@ -3,6 +3,16 @@
    Palette Sweetie 16, cadres crantés, polices pixel lisibles.
    ========================================================================== */
 
+/* Pixelify Sans dessine « 5 » presque comme « 8 » : « 150 XP » se lisait « 180 XP ».
+   Dans le texte courant, les chiffres viennent donc de VT323. */
+@font-face {
+  font-family: 'Chiffres lisibles';
+  src: url('@fontsource/vt323/files/vt323-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+30-39, U+20AC;
+  size-adjust: 120%;
+  font-display: swap;
+}
+
 :root {
   --ink: #1a1c2c;
   --night: #333c57;
@@ -36,9 +46,14 @@
   --gap: 16px;
 
   --font-display: 'Press Start 2P', ui-monospace, monospace;
-  --font-body: 'Pixelify Sans', system-ui, sans-serif;
+  --font-body: 'Chiffres lisibles', 'Pixelify Sans', system-ui, sans-serif;
   --font-data: 'VT323', ui-monospace, monospace;
   --text-scale: 1;
+  /* Hauteur de la barre du haut, mise à jour par Hud.tsx, et marge à laisser dessous. */
+  --hud-h: 60px;
+  --under-hud: calc(var(--hud-h) + 20px);
+  /* 16 px : deux fois la grille de Press Start 2P. En dessous, son 8 se lit comme un &. */
+  --display-crisp: 0.8889rem;
 
   color-scheme: dark;
 }
@@ -196,6 +211,17 @@ textarea {
 :focus-visible {
   outline: var(--px) solid var(--focus);
   outline-offset: 2px;
+}
+
+/* Un titre ou une zone reçoit le focus pour guider la lecture : rien à activer, donc pas d'anneau. */
+[tabindex='-1']:not(button, a):focus {
+  outline: none;
+}
+
+/* Panneau montré en entier quand un bouton y prend le focus : la barre du haut ne doit pas le couvrir. */
+[data-reveal],
+.btn {
+  scroll-margin-block: var(--under-hud) 24px;
 }
 
 .sr-only {
@@ -532,6 +558,51 @@ textarea {
   gap: 14px;
 }
 
+/* Fenêtre étroite : d'abord sans les icônes, puis sans les libellés (toujours lus par les lecteurs d'écran). */
+@media (max-width: 1340px) {
+  .hud {
+    gap: 16px;
+    padding-inline: 16px;
+  }
+  .hud__nav {
+    gap: 0;
+  }
+  .hud__link .icon {
+    display: none;
+  }
+  .hud .hud__xp {
+    min-width: 150px;
+  }
+}
+
+@media (max-width: 1130px) {
+  .hud__link .icon {
+    display: block;
+    width: 24px;
+    height: 24px;
+  }
+  .hud__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+}
+
+@media (max-width: 900px) {
+  .hud {
+    gap: 8px;
+  }
+  .hud__brand > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+}
+
 .hud__xp {
   display: grid;
   gap: 2px;
@@ -718,6 +789,15 @@ textarea {
     var(--px) 0 0 0 var(--lime),
     0 calc(var(--px) * -1) 0 0 var(--lime),
     0 var(--px) 0 0 var(--lime);
+}
+
+.toast--trophy {
+  color: var(--cyan);
+  box-shadow:
+    calc(var(--px) * -1) 0 0 0 var(--cyan),
+    var(--px) 0 0 0 var(--cyan),
+    0 calc(var(--px) * -1) 0 0 var(--cyan),
+    0 var(--px) 0 0 var(--cyan);
 }
 
 @keyframes toast-in {
@@ -952,4 +1032,10 @@ textarea {
   justify-items: start;
   gap: 16px;
   max-width: 60ch;
+}
+
+.page-404__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
 }

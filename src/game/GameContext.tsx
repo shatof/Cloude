@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { TROPHIES, earnedTrophies } from '../arcade/progress';
 import { playSfx, type SfxName } from './sfx';
 import { gameReducer, type GameAction, type SaveData } from './state';
 import { loadSave, persistSave } from './storage';
@@ -16,7 +17,7 @@ import { rankFor, totalXp, type RankInfo } from './xp';
 
 export interface Toast {
   id: number;
-  kind: 'xp' | 'rank' | 'info';
+  kind: 'xp' | 'rank' | 'info' | 'trophy';
   text: string;
 }
 
@@ -61,6 +62,16 @@ export function GameProvider({ children, initial }: { children: ReactNode; initi
     if (rank.index > before.rank) pushToast('rank', `Nouveau rang : ${rank.title}`);
     previous.current = { xp, rank: rank.index };
   }, [xp, rank.index, rank.title, pushToast]);
+
+  // Trophées gagnés : un seul message quand plusieurs tombent ensemble.
+  const trophies = useMemo(() => earnedTrophies(save), [save]);
+  const knownTrophies = useRef(trophies);
+  useEffect(() => {
+    const fresh = trophies.filter((id) => !knownTrophies.current.includes(id));
+    knownTrophies.current = trophies;
+    if (fresh.length === 1) pushToast('trophy', `Trophée : ${TROPHIES.find((t) => t.id === fresh[0])?.title}`);
+    if (fresh.length > 1) pushToast('trophy', `${fresh.length} trophées gagnés`);
+  }, [trophies, pushToast]);
 
   // Réglages d'affichage appliqués à la racine du document.
   const { readableFont, textScale, crt, reduceMotion } = save.settings;

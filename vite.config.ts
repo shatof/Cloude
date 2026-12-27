@@ -36,6 +36,7 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
-    css: false,
+    // Les styles ne s'appliquent pas dans les tests ; `?raw` permet de lire leur texte (voir styles.test.ts).
+    css: { include: [/\.css\?raw$/] },
   },
 });

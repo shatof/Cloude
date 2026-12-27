@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { useGame } from '../../game/GameContext';
 import { seededShuffle } from '../../game/random';
+import { focusOnArrival, reveal } from '../../ui/focus';
 import { Icon } from '../../ui/Icon';
 import { T } from '../../ui/typography';
-import { RoundHeader, type MiniGameProps } from '../shared';
+import { RoundHeader, RoundZone, StepZone, ValidateButton, type MiniGameProps } from '../shared';
 import { LOOP_ORDER, LOOP_TURNS, SORT_ITEMS, STAGE_INFO, orderScore, type LoopStage } from './data';
 
 const ROUNDS = ['Assemble la boucle', 'Qui fait quoi ?', 'Fais tourner la boucle'];
@@ -65,9 +66,14 @@ function AssembleRound({ onDone }: { onDone: (score: number) => void }) {
         </div>
         {checked === null ? (
           <div className="mg-actions">
-            <button type="button" className="btn" onClick={() => { const s = orderScore(placed); sfx(s === 1 ? 'good' : 'bad'); setChecked(s); }} disabled={placed.length < 4}>
-              <Icon name="check" size={12} /> Valider
-            </button>
+            <ValidateButton
+              ready={placed.length >= LOOP_ORDER.length}
+              onClick={() => {
+                const s = orderScore(placed);
+                sfx(s === 1 ? 'good' : 'bad');
+                setChecked(s);
+              }}
+            />
             <button type="button" className="btn btn--ghost" onClick={() => setPlaced([])} disabled={placed.length === 0}>
               Effacer
             </button>
@@ -78,7 +84,7 @@ function AssembleRound({ onDone }: { onDone: (score: number) => void }) {
               {checked === 1 ? 'Parfait !' : `${Math.round(checked * 4)} étape(s) sur 4 bien placée(s).`} L’ordre est : percevoir → raisonner → agir →
               observer, puis on recommence. Note qui fait quoi : le modèle ne fait que <b>raisonner</b> ; tout le reste, c’est le harnais.
             </p>
-            <button type="button" className="btn" onClick={() => onDone(checked)} autoFocus>
+            <button type="button" className="btn" onClick={() => onDone(checked)} ref={focusOnArrival}>
               Manche suivante <Icon name="arrow-right" size={12} />
             </button>
           </div>
@@ -140,16 +146,20 @@ function SortRound({ onDone }: { onDone: (score: number) => void }) {
       </ul>
       {!checked ? (
         <div className="mg-actions">
-          <button type="button" className="btn" disabled={!complete} onClick={() => { sfx(score === 1 ? 'good' : 'bad'); setChecked(true); }}>
-            <Icon name="check" size={12} /> Valider
-          </button>
+          <ValidateButton
+            ready={complete}
+            onClick={() => {
+              sfx(score === 1 ? 'good' : 'bad');
+              setChecked(true);
+            }}
+          />
         </div>
       ) : (
         <div className="mg-actions">
           <span className={score === 1 ? 'good-text' : 'muted'}>
             {Math.round(score * items.length)} / {items.length} bien classées.
           </span>
-          <button type="button" className="btn" onClick={() => onDone(score)} autoFocus>
+          <button type="button" className="btn" onClick={() => onDone(score)} ref={focusOnArrival}>
             Manche suivante <Icon name="arrow-right" size={12} />
           </button>
         </div>
@@ -196,63 +206,65 @@ function RunRound({ onDone }: { onDone: (score: number) => void }) {
         Tu es le <b>harnais</b> de Bob. À chaque tour, Bob (le modèle) écrit une pensée et une action. À toi de décider quoi en faire. (Tour {turn + 1} /{' '}
         {LOOP_TURNS.length})
       </p>
-      <div className="run">
-        <section className="run__context" aria-labelledby="run-context">
-          <h3 id="run-context">Contexte envoyé à Bob</h3>
-          <ul>
-            <li className="run__ctx run__ctx--goal">Objectif : réserver une salle libre jeudi à 14 h.</li>
-            <li className="run__ctx">Outils : consulter_planning(jour, heure), reserver_salle(salle, jour, heure)</li>
-            {context.map((c, i) => (
-              <li key={i} className="run__ctx run__ctx--obs">
-                Résultat : <T>{c}</T>
-              </li>
-            ))}
-          </ul>
-        </section>
+      <StepZone step={turn} label={`Tour ${turn + 1} sur ${LOOP_TURNS.length}`}>
+        <div className="run">
+          <section className="run__context" aria-labelledby="run-context">
+            <h3 id="run-context">Contexte envoyé à Bob</h3>
+            <ul>
+              <li className="run__ctx run__ctx--goal">Objectif : réserver une salle libre jeudi à 14 h.</li>
+              <li className="run__ctx">Outils : consulter_planning(jour, heure), reserver_salle(salle, jour, heure)</li>
+              {context.map((c, i) => (
+                <li key={i} className="run__ctx run__ctx--obs">
+                  Résultat : <T>{c}</T>
+                </li>
+              ))}
+            </ul>
+          </section>
 
-        <section className="run__model" aria-labelledby="run-model">
-          <h3 id="run-model">Ce qu’écrit le modèle</h3>
-          <p className="run__thought">
-            <span className="run__tag">PENSÉE</span> <T>{current.thought}</T>
-          </p>
-          <p className="run__action data">
-            <span className="run__tag">{current.action.startsWith('RÉPONSE') ? 'FIN' : 'ACTION'}</span> {current.action}
-          </p>
-          <div className="run__options" role="group" aria-label="Décision du harnais">
-            {current.options.map((o) => {
-              const state = picked === o.id ? (o.correct ? 'opt--best' : 'opt--wrong') : solved && o.correct ? 'opt--best' : '';
-              return (
-                <button key={o.id} type="button" className={`opt ${state}`} onClick={() => pick(o.id)} disabled={solved}>
-                  <T>{o.text}</T>
-                </button>
-              );
-            })}
-          </div>
-          {choice ? (
-            <div className={`mg-feedback ${choice.correct ? 'mg-feedback--good' : 'mg-feedback--bad'}`} role="status">
-              <p>
-                <T>{choice.feedback}</T>
-              </p>
-              {choice.correct ? (
-                <>
-                  {current.observation ? (
-                    <p className="run__obs data">
-                      <span className="run__tag">RÉSULTAT</span> {current.observation}
-                    </p>
-                  ) : null}
-                  <button type="button" className="btn" onClick={proceed} autoFocus>
-                    {turn + 1 < LOOP_TURNS.length ? 'Tour suivant' : 'Terminer'} <Icon name="arrow-right" size={12} />
+          <section className="run__model" aria-labelledby="run-model">
+            <h3 id="run-model">Ce qu’écrit le modèle</h3>
+            <p className="run__thought">
+              <span className="run__tag">PENSÉE</span> <T>{current.thought}</T>
+            </p>
+            <p className="run__action data">
+              <span className="run__tag">{current.action.startsWith('RÉPONSE') ? 'FIN' : 'ACTION'}</span> {current.action}
+            </p>
+            <div className="run__options" role="group" aria-label="Décision du harnais">
+              {current.options.map((o) => {
+                const state = picked === o.id ? (o.correct ? 'opt--best' : 'opt--wrong') : solved && o.correct ? 'opt--best' : '';
+                return (
+                  <button key={o.id} type="button" className={`opt ${state}`} onClick={() => pick(o.id)} disabled={solved}>
+                    <T>{o.text}</T>
                   </button>
-                </>
-              ) : (
-                <p className="muted">Essaie une autre décision (seul le premier choix compte pour le score).</p>
-              )}
+                );
+              })}
             </div>
-          ) : null}
-        </section>
+            {choice ? (
+              <div key={choice.id} ref={reveal} className={`mg-feedback ${choice.correct ? 'mg-feedback--good' : 'mg-feedback--bad'}`} role="status">
+                <p>
+                  <T>{choice.feedback}</T>
+                </p>
+                {choice.correct ? (
+                  <>
+                    {current.observation ? (
+                      <p className="run__obs data">
+                        <span className="run__tag">RÉSULTAT</span> {current.observation}
+                      </p>
+                    ) : null}
+                    <button type="button" className="btn" onClick={proceed} ref={focusOnArrival}>
+                      {turn + 1 < LOOP_TURNS.length ? 'Tour suivant' : 'Terminer'} <Icon name="arrow-right" size={12} />
+                    </button>
+                  </>
+                ) : (
+                  <p className="muted">Essaie une autre décision (seul le premier choix compte pour le score).</p>
+                )}
+              </div>
+            ) : null}
+          </section>
 
-        <LoopDiagram active={stage} />
-      </div>
+          <LoopDiagram active={stage} />
+        </div>
+      </StepZone>
     </div>
   );
 }
@@ -275,9 +287,11 @@ export function LoopRunner({ onFinish }: MiniGameProps) {
   return (
     <div className="mg">
       <RoundHeader title="Tu es le harnais" rounds={ROUNDS} current={round} scores={scores} />
-      {round === 0 ? <AssembleRound onDone={done} /> : null}
-      {round === 1 ? <SortRound onDone={done} /> : null}
-      {round === 2 ? <RunRound onDone={done} /> : null}
+      <RoundZone round={round} title={ROUNDS[round] ?? ''}>
+        {round === 0 ? <AssembleRound onDone={done} /> : null}
+        {round === 1 ? <SortRound onDone={done} /> : null}
+        {round === 2 ? <RunRound onDone={done} /> : null}
+      </RoundZone>
     </div>
   );
 }

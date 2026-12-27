@@ -1,15 +1,19 @@
 import { useState } from 'react';
+import { gameUnlockedBy } from '../arcade/games';
+import { isGameUnlocked } from '../arcade/progress';
 import { LEVELS, ZONES, getLevel } from '../content/levels';
 import { PHASE_LABELS, type LevelDefinition, type ZoneId } from '../content/types';
 import { useGame } from '../game/GameContext';
 import { getPiece } from '../game/harness';
 import { completedCount, currentLevel, levelStatus, progressOf, resumePhase, type LevelStatus } from '../game/state';
-import { navigate } from '../router';
+import { href, navigate } from '../router';
+import { CABINETS_OFF, CABINETS_ON } from '../sprites/arcade';
 import { pieceIcon } from '../sprites/icons';
 import { LANDMARKS } from '../sprites/landmarks';
 import { PixelArt } from '../sprites/PixelArt';
 import { silhouette } from '../sprites/pixel';
 import { ProgressBar, Segments } from '../ui/components';
+import { useRevealOnChange } from '../ui/focus';
 import { Icon, SpriteIcon } from '../ui/Icon';
 import { T } from '../ui/typography';
 import { BobSprite } from '../sprites/BobSprite';
@@ -85,6 +89,10 @@ function LevelDetail({ level }: { level: LevelDefinition }) {
   const owned = piece ? save.pieces.includes(piece.id) : false;
   const progress = progressOf(save, level.id);
   const phase = resumePhase(save, level.id);
+  const game = gameUnlockedBy(level.id);
+  const lit = game ? isGameUnlocked(save, game) : false;
+
+  const panel = useRevealOnChange<HTMLElement>(level.id);
 
   let action: React.ReactNode;
   if (status === 'coming-soon') {
@@ -110,7 +118,7 @@ function LevelDetail({ level }: { level: LevelDefinition }) {
   }
 
   return (
-    <aside className="level-detail frame frame--raised" aria-live="polite">
+    <aside className="level-detail frame frame--raised" aria-live="polite" ref={panel} data-reveal>
       <div className="level-detail__head">
         <span className={`level-badge level-badge--${status}`}>{level.badge}</span>
         <div>
@@ -143,6 +151,15 @@ function LevelDetail({ level }: { level: LevelDefinition }) {
             <span>{piece?.name}</span>
           </dd>
         </div>
+        {game ? (
+          <div>
+            <dt>Borne d’arcade</dt>
+            <dd className="level-detail__reward">
+              <PixelArt layers={[lit ? CABINETS_ON[game.id] : CABINETS_OFF[game.id]]} scale={1} className="level-detail__cab" />
+              {lit ? <a href={href({ name: 'arcade', gameId: game.id })}>{game.title}</a> : <span>{game.title}</span>}
+            </dd>
+          </div>
+        ) : null}
       </dl>
       {action}
     </aside>

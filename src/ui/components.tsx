@@ -123,7 +123,7 @@ export function Toasts() {
     <div className="toasts" aria-live="polite" aria-atomic="false">
       {toasts.map((t) => (
         <div key={t.id} className={`toast toast--${t.kind}`}>
-          <Icon name={t.kind === 'rank' ? 'trophy' : 'star'} size={16} />
+          <Icon name={t.kind === 'rank' ? 'shield-ui' : t.kind === 'trophy' ? 'trophy' : 'star'} size={16} />
           {t.text}
         </div>
       ))}

@@ -93,6 +93,14 @@ export const level6: LevelDefinition = {
       summary:
         'Plus de contexte n’est pas mieux. Le contexte est un **budget** : il faut y mettre **le bon contenu au bon moment**, charger le reste **à la demande**, et le **garder propre**.',
       question: 'Comment choisir ce qui entre dans le contexte ?',
+      guess: {
+        prompt: 'La consigne du prof était dans le contexte, et Bob l’a ratée. Ton idée ?',
+        options: [
+          { id: 'a', text: 'Il faut une fenêtre de contexte encore plus grande.', feedback: 'Tout y tient déjà. Une fenêtre plus grande accepterait encore plus de bruit.' },
+          { id: 'b', text: 'Elle était noyée dans tout ce qu’Inès a chargé.', correct: true, feedback: 'Plus le contexte est encombré, plus il est difficile d’y retrouver le bon passage.' },
+          { id: 'c', text: 'Il fallait ajouter encore un document.', feedback: 'La réponse était déjà là. Un document de plus l’aurait enfouie davantage.' },
+        ],
+      },
     },
     concept: [
       {
@@ -153,10 +161,10 @@ export const level6: LevelDefinition = {
           prompt: 'Donner plus de contexte au modèle améliore-t-il toujours ses réponses ?',
           choices: [
             { id: 'a', text: 'Oui, plus il en sait, mieux c’est.', feedback: 'C’est le credo de l’Entasseur, et c’est faux.' },
-            { id: 'b', text: 'Oui, tant que ça tient dans la fenêtre.', feedback: 'Même dans la fenêtre, le superflu coûte et distrait.' },
+            { id: 'b', text: 'Oui, tant que l’ensemble tient dans la fenêtre de contexte.', feedback: 'Même dans la fenêtre, le superflu coûte et distrait.' },
             {
               id: 'c',
-              text: 'Non : au-delà de l’utile, ça coûte, ralentit et dilue l’attention.',
+              text: 'Non : au-delà de l’utile, il coûte et dilue l’attention.',
               correct: true,
               feedback: 'Exact : le contexte est un budget.',
             },
@@ -175,7 +183,7 @@ export const level6: LevelDefinition = {
               feedback: 'Oui : le contenu complet n’est chargé qu’à la demande.',
             },
             { id: 'b', text: 'Le contenu complet de toutes les skills.', feedback: 'C’est justement ce qu’on évite : des milliers de tokens pour rien.' },
-            { id: 'c', text: 'Rien : l’agent devine quelle skill existe.', feedback: 'Il faut bien qu’il sache qu’elles existent : d’où les descriptions.' },
+            { id: 'c', text: 'Rien : l’agent devine tout seul quelles skills existent.', feedback: 'Il faut bien qu’il sache qu’elles existent : d’où les descriptions.' },
             { id: 'd', text: 'Les poids d’un modèle spécialisé.', feedback: 'Une skill n’est pas un modèle : c’est du contexte.' },
           ],
           explanation: 'Une ligne de description en permanence, le contenu complet quand la tâche le demande.',
@@ -184,15 +192,15 @@ export const level6: LevelDefinition = {
           id: 'q-middle',
           prompt: 'Que décrit l’effet « lost in the middle » ?',
           choices: [
-            { id: 'a', text: 'Un agent qui s’arrête au milieu de sa tâche.', feedback: 'Rien à voir avec l’arrêt de la boucle.' },
+            { id: 'a', text: 'Un agent qui s’arrête au milieu de sa tâche et perd son travail.', feedback: 'Rien à voir avec l’arrêt de la boucle.' },
             {
               id: 'b',
-              text: 'Une information noyée au milieu d’un long contexte, moins bien exploitée.',
+              text: 'Un passage noyé au milieu d’un long contexte, et mal exploité.',
               correct: true,
               feedback: 'Exact : le début et la fin sont mieux pris en compte.',
             },
             { id: 'c', text: 'Un token coupé en deux par le tokenizer.', feedback: 'C’est une autre histoire (niveau 0).' },
-            { id: 'd', text: 'Une requête perdue sur le réseau.', feedback: 'Ce n’est pas un problème réseau.' },
+            { id: 'd', text: 'Une requête perdue sur le réseau, entre l’outil et l’agent.', feedback: 'Ce n’est pas un problème réseau.' },
           ],
           explanation: 'Placer les consignes clés au début ou à la fin, et garder le contexte court.',
         },
@@ -200,12 +208,12 @@ export const level6: LevelDefinition = {
           id: 'q-poison',
           prompt: 'Une date fausse a été notée dans la mémoire de Bob. Quel est le risque ?',
           choices: [
-            { id: 'a', text: 'Aucun : le modèle la corrigera tout seul.', feedback: 'Il fait plutôt confiance à son contexte.' },
+            { id: 'a', text: 'Aucun : le modèle la comparera aux autres et la corrigera seul.', feedback: 'Il fait plutôt confiance à son contexte.' },
             { id: 'b', text: 'Bob va planter.', feedback: 'Il ne plante pas : il répond avec assurance… et se trompe.' },
-            { id: 'c', text: 'La mémoire va s’effacer.', feedback: 'Au contraire, l’erreur y reste et revient.' },
+            { id: 'c', text: 'La mémoire va s’effacer pour éviter l’erreur.', feedback: 'Au contraire, l’erreur y reste et revient.' },
             {
               id: 'd',
-              text: 'Elle sera relue et répétée dans toutes les réponses suivantes.',
+              text: 'Elle sera relue et répétée à chaque nouvelle réponse.',
               correct: true,
               feedback: 'Oui : c’est l’empoisonnement du contexte.',
             },
@@ -216,14 +224,14 @@ export const level6: LevelDefinition = {
           id: 'q-tools',
           prompt: 'Bob a 60 outils chargés et se trompe souvent d’outil. Que faire ?',
           choices: [
-            { id: 'a', text: 'En ajouter d’autres pour couvrir plus de cas.', feedback: 'Ça aggrave la confusion.' },
+            { id: 'a', text: 'En ajouter d’autres, plus précis, pour couvrir chaque cas.', feedback: 'Ça aggrave la confusion.' },
             {
               id: 'b',
-              text: 'N’exposer que les outils utiles à la tâche, ou les charger à la demande.',
+              text: 'N’exposer que les outils utiles à la tâche en cours.',
               correct: true,
               feedback: 'Exact : moins de choix, mieux décrits, meilleures décisions.',
             },
-            { id: 'c', text: 'Changer de modèle.', feedback: 'Le problème vient du contexte, pas du cerveau.' },
+            { id: 'c', text: 'Changer de modèle jusqu’à trouver le bon.', feedback: 'Le problème vient du contexte, pas du cerveau.' },
             { id: 'd', text: 'Écrire toutes les descriptions en majuscules.', feedback: 'Crier n’aide pas : il faut réduire le choix.' },
           ],
           explanation: 'Trop d’outils, c’est de la surcharge : on filtre ou on charge à la demande.',
@@ -236,11 +244,11 @@ export const level6: LevelDefinition = {
             { id: 'b', text: 'Tout effacer, même les décisions importantes.', feedback: 'On perdrait des informations utiles.' },
             {
               id: 'c',
-              text: 'Le remplacer par un résumé des décisions et des faits utiles.',
+              text: 'Garder un résumé des décisions et des faits utiles.',
               correct: true,
               feedback: 'Oui : l’essentiel en quelques lignes.',
             },
-            { id: 'd', text: 'Le traduire en anglais pour gagner de la place.', feedback: 'Le gain serait minime, et le problème resterait entier.' },
+            { id: 'd', text: 'Le traduire en anglais, pour gagner de la place et des tokens.', feedback: 'Le gain serait minime, et le problème resterait entier.' },
           ],
           explanation: 'Résumer garde l’essentiel pour une fraction du budget.',
         },
@@ -248,11 +256,11 @@ export const level6: LevelDefinition = {
           id: 'q-brain',
           prompt: 'Bob est plus rapide et plus juste depuis ses cartouches de skills. Qu’est-ce qui a changé ?',
           choices: [
-            { id: 'a', text: 'Il a reçu un modèle plus grand.', feedback: 'Non : c’est toujours le même modèle.' },
-            { id: 'b', text: 'Sa fenêtre de contexte a doublé.', feedback: 'Elle n’a pas bougé : c’est son contenu qui a changé.' },
+            { id: 'a', text: 'Il a reçu un modèle plus grand, spécialisé dans les cours.', feedback: 'Non : c’est toujours le même modèle.' },
+            { id: 'b', text: 'Sa fenêtre de contexte a doublé, tout y tient maintenant.', feedback: 'Elle n’a pas bougé : c’est son contenu qui a changé.' },
             {
               id: 'c',
-              text: 'Son harnais choisit ce qui entre dans le contexte et charge le reste à la demande.',
+              text: 'Son harnais choisit ce qui entre dans le contexte, et quand.',
               correct: true,
               feedback: 'Exactement : même cerveau, contexte mieux choisi.',
             },
@@ -295,7 +303,7 @@ export const level6: LevelDefinition = {
         {
           id: 't6-poison',
           question: 'C’est quoi, l’empoisonnement du contexte ?',
-          keywords: ['empoisonnement', 'poison', 'erreur', 'fausse', 'repete', 'memoire', 'hallucination'],
+          keywords: ['empoisonnement', 'empoisonne', 'poison', 'erreur', 'fausse', 'repete', 'memoire', 'hallucination'],
           answer:
             'C’est quand une information fausse entre dans le contexte ou la mémoire (une hallucination, une erreur de saisie, une page Web douteuse) et se retrouve relue à chaque tour : le modèle la répète avec assurance. Remède : vérifier avant d’écrire en mémoire, corriger les notes fausses, et se méfier des contenus non fiables (on y reviendra au niveau 11).',
         },

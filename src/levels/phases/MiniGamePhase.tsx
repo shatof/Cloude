@@ -4,6 +4,7 @@ import { useGame } from '../../game/GameContext';
 import { MINIGAMES } from '../../minigames/registry';
 import { BobSprite } from '../../sprites/BobSprite';
 import { DialogueBox } from '../../ui/components';
+import { focusInPlace } from '../../ui/focus';
 import { Icon } from '../../ui/Icon';
 import { RichText, T } from '../../ui/typography';
 import { goToPhase, piecesBefore } from '../LevelPlayer';
@@ -48,7 +49,7 @@ export function MiniGamePhase({ level }: { level: LevelDefinition }) {
             Jusqu’à {spec.xp} XP selon ton score.{best >= 0 ? ` Meilleur score : ${Math.round(best * 100)} %.` : ''}
           </p>
           <div className="phase-intro__actions">
-            <button type="button" className="btn" onClick={() => setStage({ kind: 'play', run: 1 })} autoFocus>
+            <button type="button" className="btn" onClick={() => setStage({ kind: 'play', run: 1 })} ref={focusInPlace}>
               <Icon name="play" size={12} /> Jouer
             </button>
             {best >= 0 ? (
@@ -83,7 +84,7 @@ export function MiniGamePhase({ level }: { level: LevelDefinition }) {
           XP du mini-jeu : {Math.round(spec.xp * Math.max(stage.score, best))} / {spec.xp} (seule l’amélioration de ton meilleur score rapporte de l’XP).
         </p>
         <div className="phase-intro__actions">
-          <button type="button" className="btn" onClick={() => goToPhase(level.id, 'boss')} autoFocus>
+          <button type="button" className="btn" onClick={() => goToPhase(level.id, 'boss')} ref={focusInPlace}>
             <Icon name="sword" size={12} /> Affronter le boss
           </button>
           <button type="button" className="btn btn--secondary" onClick={() => setStage({ kind: 'play', run: stage.run + 1 })}>

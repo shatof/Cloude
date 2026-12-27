@@ -1,0 +1,344 @@
+/* Détective de traces */
+
+.tr {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(360px, 1fr);
+  gap: 16px 28px;
+  align-items: start;
+}
+
+/* La fiche reste à côté de la trace le plus longtemps possible : on lit l'une en choisissant dans l'autre. */
+@media (max-width: 1040px) {
+  .tr {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 16px;
+  }
+}
+
+/* Même seuil que `STACKED` dans Traces.tsx. */
+@media (max-width: 860px) {
+  .tr {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.tr__head {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 28px;
+  align-items: center;
+}
+
+@media (max-width: 760px) {
+  .tr__head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.tr__head .dialogue {
+  margin-bottom: 0;
+}
+
+.tr__head .dialogue__body > * {
+  min-height: 0;
+}
+
+.tr__tools {
+  display: grid;
+  gap: 12px;
+  justify-items: end;
+}
+
+.tr__lenses {
+  display: flex;
+  gap: 6px;
+  color: var(--cyan);
+}
+
+.tr__lens--used {
+  color: var(--slate);
+}
+
+.tr__stars {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* --- La trace -------------------------------------------------------------- */
+
+.tr-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+  background: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--night);
+}
+
+.tr-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto 128px;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 5px 10px;
+  border: 0;
+  background: var(--surface);
+  color: var(--paper);
+  text-align: left;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.tr-row > .icon {
+  color: var(--steel);
+}
+
+.tr-row:hover {
+  background: var(--night);
+}
+
+.tr-row--on {
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+
+.tr-row:focus-visible {
+  outline: 4px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.tr-row__text {
+  display: grid;
+}
+
+.tr-row__text b {
+  font-weight: 600;
+}
+
+.tr-row__text b.data {
+  font-size: 1.15rem;
+  font-weight: 400;
+}
+
+.tr-row__sum {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+  color: var(--steel);
+}
+
+.tr-row--failed .tr-row__sum,
+.tr-row--failed > .icon {
+  color: var(--coral);
+}
+
+.tr-row--guilty {
+  box-shadow: inset 0 0 0 2px var(--coral);
+}
+
+.tr-row--fixed {
+  box-shadow: inset 0 0 0 2px var(--green);
+  animation: tr-pass 160ms steps(2);
+}
+
+.tr-row--fixed > .icon,
+.tr-row--fixed .tr-row__sum {
+  color: var(--lime);
+}
+
+@keyframes tr-pass {
+  from {
+    background: var(--green);
+  }
+}
+
+.tr-row__time {
+  display: grid;
+  grid-template-columns: 1fr 40px;
+  gap: 10px;
+  align-items: center;
+  text-align: right;
+  color: var(--steel);
+}
+
+.tr-row__track {
+  position: relative;
+  height: 8px;
+  background: var(--ink);
+}
+
+.tr-row__track i {
+  position: absolute;
+  inset-block: 0;
+  background: var(--sky);
+  transition: left 240ms steps(6);
+}
+
+.tr-row--failed .tr-row__track i {
+  background: var(--coral);
+}
+
+.tr-row--fixed .tr-row__track i {
+  background: var(--lime);
+}
+
+@media (min-width: 861px) and (max-width: 1040px) {
+  .tr-row {
+    grid-template-columns: 24px minmax(0, 1fr) auto 92px;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 620px) {
+  .tr-row {
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+  }
+  .tr-row__time {
+    display: none;
+  }
+}
+
+/* Le tampon tombe d'un coup sur l'étape. */
+.tr-stamp {
+  display: inline-block;
+  padding: 5px 8px 4px;
+  color: var(--steel);
+  font-family: var(--font-display);
+  font-size: 0.5rem;
+  line-height: 1;
+  box-shadow: inset 0 0 0 2px currentColor;
+  animation: tr-stamp 160ms steps(3) both;
+}
+
+:root.readable .tr-stamp {
+  font-size: 0.8rem;
+}
+
+.tr-stamp--guilty {
+  background: var(--raspberry);
+  color: var(--paper);
+}
+
+.tr-stamp--fixed {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+@keyframes tr-stamp {
+  from {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+/* --- Panneau de droite ------------------------------------------------------ */
+
+.tr-sheet {
+  display: grid;
+  gap: 14px;
+  padding: 18px 20px 20px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--night);
+}
+
+.tr-sheet h2 + .muted {
+  margin-top: -8px;
+}
+
+.tr-io {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.tr-io dt {
+  margin-bottom: 4px;
+  color: var(--steel);
+  font-size: 0.95rem;
+}
+
+.tr-io dd {
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--ink);
+  font-size: 1.2rem;
+  line-height: 1.25;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tr-closed {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 18px;
+  align-items: center;
+  min-height: 170px;
+  padding: 16px 20px;
+  background: var(--ink);
+  color: var(--steel);
+}
+
+.tr-sheet__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: calc(var(--px) * -1);
+}
+
+.tr-fixes {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tr-fix {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  background: var(--night);
+  color: var(--paper);
+  text-align: left;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.tr-fix:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+
+.tr-fix--out {
+  background: var(--ink);
+  color: var(--steel);
+  cursor: not-allowed;
+}
+
+.tr-eval {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 14px;
+  align-items: center;
+}
+
+.tr-eval > .icon {
+  color: var(--cyan);
+}
+
+.tr-eval span {
+  display: grid;
+}
+
+.tr-eval b {
+  font-weight: 600;
+  color: var(--cyan);
+}

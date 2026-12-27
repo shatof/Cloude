@@ -56,8 +56,8 @@ export const switchboardConfig: MiniGameConfig = {
           prompt: 'Que peut-on confier à cet agent ?',
           options: [
             { id: 'skills', text: 'Réserver une salle ou délivrer une attestation', correct: true, feedback: 'Ce sont les deux compétences (skills) annoncées dans sa fiche.' },
-            { id: 'grade', text: 'Corriger un devoir', feedback: 'Aucune compétence de ce genre n’est annoncée.' },
-            { id: 'all', text: 'Tout ce qu’on veut', feedback: 'Une Agent Card annonce justement des compétences précises.' },
+            { id: 'grade', text: 'Corriger un devoir ou préparer un examen', feedback: 'Aucune compétence de ce genre n’est annoncée.' },
+            { id: 'all', text: 'Tout ce qu’on veut, comme à un assistant', feedback: 'Une Agent Card annonce justement des compétences précises.' },
             { id: 'code', text: 'Rien avant d’avoir lu son code source', feedback: 'Inutile : A2A ne demande pas de voir les rouages de l’autre agent.' },
           ],
         },
@@ -66,8 +66,8 @@ export const switchboardConfig: MiniGameConfig = {
           code: CARD,
           prompt: 'Comment Bob doit-il s’adresser à cet agent ?',
           options: [
-            { id: 'oauth', text: 'À l’adresse indiquée, en s’authentifiant avec OAuth2', correct: true, feedback: 'L’adresse et la méthode d’authentification sont dans la fiche.' },
-            { id: 'mail', text: 'Par mail, à la scolarité', feedback: 'La fiche donne une adresse d’agent, faite pour ça.' },
+            { id: 'oauth', text: 'À son adresse, en s’authentifiant avec OAuth2', correct: true, feedback: 'L’adresse et la méthode d’authentification sont dans la fiche.' },
+            { id: 'mail', text: 'Par mail, à la scolarité, en joignant la fiche', feedback: 'La fiche donne une adresse d’agent, faite pour ça.' },
             { id: 'anon', text: 'Sans s’identifier : la fiche est publique', feedback: 'La fiche est publique, mais l’agent exige une authentification.' },
             { id: 'password', text: 'Avec le mot de passe écrit dans la fiche', feedback: 'Une Agent Card ne contient jamais de secret.' },
           ],
@@ -78,8 +78,8 @@ export const switchboardConfig: MiniGameConfig = {
           prompt: 'Que doit utiliser Bob pour lire le syllabus du cours de réseaux ?',
           options: [
             { id: 'resource', text: 'La ressource moodle://cours/reseaux/syllabus', correct: true, feedback: 'Une donnée à lire : c’est le rôle des ressources.' },
-            { id: 'deposit', text: 'L’outil deposer_devoir', feedback: 'Il dépose un fichier : surtout pas pour lire !' },
-            { id: 'prompt', text: 'Le prompt resume_semaine', feedback: 'C’est un modèle de consigne, pas le syllabus.' },
+            { id: 'deposit', text: 'L’outil deposer_devoir, avec le nom du cours', feedback: 'Il dépose un fichier : surtout pas pour lire !' },
+            { id: 'prompt', text: 'Le prompt resume_semaine, sur le bon cours', feedback: 'C’est un modèle de consigne, pas le syllabus.' },
             { id: 'a2a', text: 'Une tâche A2A envoyée à Moodle', feedback: 'Moodle expose un serveur MCP, pas un agent.' },
           ],
         },
@@ -101,8 +101,8 @@ export const switchboardConfig: MiniGameConfig = {
           options: [
             { id: '25', text: '25 : un serveur par service, un client par assistant', correct: true, feedback: '20 plus 5 : chacun suit la norme une fois.' },
             { id: '100', text: '100 : un par paire service-assistant', feedback: 'C’était le cas sans standard.' },
-            { id: '20', text: '20 : un par service', feedback: 'Il faut aussi que chaque assistant parle MCP, une fois.' },
-            { id: '1', text: '1 seul pour tout le monde', feedback: 'Il faut bien que chaque service et chaque assistant implémentent le protocole.' },
+            { id: '20', text: '20 : un par service, et rien du côté des assistants', feedback: 'Il faut aussi que chaque assistant parle MCP, une fois.' },
+            { id: '1', text: '1 seul, le même pour tout le monde', feedback: 'Il faut bien que chaque service et chaque assistant implémentent le protocole.' },
           ],
         },
       ],

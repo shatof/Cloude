@@ -1,4 +1,7 @@
-import { CARDS, LEVELS } from '../content/levels';
+import { ARCADE_GAMES, getGame } from '../arcade/games';
+import { isDayKey, medalFor, stageKey } from '../arcade/medals';
+import { emptyArcadeSave, type ArcadeSave } from '../arcade/types';
+import { ALL_CARDS, LEVELS } from '../content/levels';
 import { LEVEL_IDS, PHASES, type LevelId } from '../content/types';
 import { HARNESS_PIECES } from './harness';
 import { MAX_BOX } from './review';
@@ -46,7 +49,7 @@ function int(value: unknown, fallback: number, min: number, max: number): number
   return Math.round(num(value, fallback, min, max));
 }
 
-const KNOWN_CARDS = new Set(CARDS.map((c) => c.id));
+const KNOWN_CARDS = new Set(ALL_CARDS.map((c) => c.id));
 const KNOWN_PIECES = new Set(HARNESS_PIECES.map((p) => p.id));
 const KNOWN_LEVELS = new Set<string>(LEVEL_IDS);
 const TEXT_SPEEDS: TextSpeed[] = ['instant', 'fast', 'normal'];
@@ -77,6 +80,38 @@ function sanitizeSettings(raw: unknown): Settings {
     sound: raw.sound === true,
     unlockAll: raw.unlockAll === true,
   };
+}
+
+function sanitizeArcade(raw: unknown): ArcadeSave {
+  const arcade = emptyArcadeSave();
+  if (!isRecord(raw)) return arcade;
+  if (isRecord(raw.records)) {
+    for (const [id, value] of Object.entries(raw.records)) {
+      const spec = getGame(id);
+      if (spec?.kind !== 'score' || !isRecord(value)) continue;
+      const best = int(value.best, 0, 0, 1_000_000);
+      arcade.records[spec.id] = { best, medal: medalFor(spec, best), runs: int(value.runs, 0, 0, 1_000_000) };
+    }
+  }
+  if (isRecord(raw.stages)) {
+    for (const spec of ARCADE_GAMES) {
+      if (spec.kind !== 'etapes') continue;
+      for (const stage of spec.stages) {
+        const stars = int(raw.stages[stageKey(spec.id, stage.id)], 0, 0, 3);
+        if (stars > 0) arcade.stages[stageKey(spec.id, stage.id)] = stars;
+      }
+    }
+  }
+  if (isRecord(raw.daily) && isDayKey(raw.daily.last)) {
+    const streak = int(raw.daily.streak, 1, 1, 100_000);
+    arcade.daily = {
+      last: raw.daily.last,
+      streak,
+      bestStreak: int(raw.daily.bestStreak, streak, streak, 100_000),
+      total: int(raw.daily.total, streak, streak, 100_000),
+    };
+  }
+  return arcade;
 }
 
 function uniqueKnown(raw: unknown, known: Set<string>): string[] {
@@ -136,6 +171,7 @@ export function sanitizeSave(input: unknown): SaveData {
     };
   }
 
+  save.arcade = sanitizeArcade(raw.arcade);
   save.flags = { introSeen: isRecord(raw.flags) && raw.flags.introSeen === true };
   return save;
 }

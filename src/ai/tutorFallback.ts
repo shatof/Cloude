@@ -27,18 +27,19 @@ export function normalize(text: string): string {
     .trim();
 }
 
+/** « s'arrête-t-il » → « s'arrête » : le pronom collé au verbe n'aide pas à chercher. */
+const INVERSION = /-(t-)?(je|tu|il|elle|on|nous|vous|ils|elles|ce|moi)(?![\p{L}\p{N}-])/giu;
+
 export function tokenize(text: string): string[] {
-  return normalize(text)
+  return normalize(text.replace(INVERSION, ' '))
     .split(' ')
     .filter((w) => w.length >= 2 && !STOPWORDS.has(w));
 }
 
-function keywordScore(keyword: string, tokens: string[], normalizedQuestion: string): number {
-  const kw = normalize(keyword);
-  if (!kw) return 0;
-  if (kw.includes(' ')) return normalizedQuestion.includes(kw) ? 3 : 0;
-  if (tokens.includes(kw)) return 3;
-  if (kw.length >= 5 && tokens.some((t) => t.length >= 5 && (t.startsWith(kw) || kw.startsWith(t)))) return 2;
+/** Un mot de la question face à un mot-clé : identique (3) ou de la même famille (2). */
+function wordScore(keyword: string, token: string): number {
+  if (keyword === token) return 3;
+  if (keyword.length >= 5 && token.length >= 5 && (token.startsWith(keyword) || keyword.startsWith(token))) return 2;
   return 0;
 }
 
@@ -46,10 +47,18 @@ export function scoreEntry(entry: TutorEntry, question: string): number {
   const tokens = tokenize(question);
   if (tokens.length === 0) return 0;
   const normalizedQuestion = ` ${normalize(question)} `;
-  let score = 0;
-  for (const kw of entry.keywords) score += keywordScore(kw, tokens, normalizedQuestion);
+  const keywords = entry.keywords.map(normalize).filter(Boolean);
+  const phrases = keywords.filter((kw) => kw.includes(' '));
+  const words = keywords.filter((kw) => !kw.includes(' '));
   const entryTokens = new Set(tokenize(entry.question));
-  for (const t of tokens) if (entryTokens.has(t)) score += 1;
+  let score = 3 * phrases.filter((kw) => normalizedQuestion.includes(kw)).length;
+  for (const t of tokens) {
+    const hits = words.map((kw) => wordScore(kw, t)).filter((s) => s > 0);
+    // Plusieurs mots-clés de la même famille n'ajoutent qu'un point : sinon « agent », proche
+    // de « agents » et de « agentique », l'emporterait sur le vrai sujet de la question.
+    if (hits.length > 0) score += Math.max(...hits) + (hits.length > 1 ? 1 : 0);
+    if (entryTokens.has(t)) score += 1;
+  }
   return score;
 }
 

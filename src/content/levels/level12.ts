@@ -105,6 +105,14 @@ export const level12: LevelDefinition = {
       summary:
         'Plus un agent est capable, plus il faut **garder l’humain aux commandes** : validation des actions qui comptent, **bouton d’arrêt** fiable, **mandats** avec plafonds pour les paiements. C’est aussi ce que demandent les **règles** qui encadrent l’IA.',
       question: 'Comment garder la maîtrise d’agents de plus en plus autonomes ?',
+      guess: {
+        prompt: 'Inès crie « Stop ! » et Bob termine quand même ses commandes. Où placer le bouton d’arrêt ?',
+        options: [
+          { id: 'a', text: 'Hors de Bob, dans le harnais qui exécute ses actions.', correct: true, feedback: 'Si le harnais n’exécute plus rien, l’arrêt ne dépend plus de la bonne volonté de l’agent.' },
+          { id: 'b', text: 'Dans ses consignes : « arrête-toi quand on te le dit ».', feedback: 'Utile, mais il doit encore lire le message et choisir d’obéir. Un arrêt d’urgence ne se négocie pas.' },
+          { id: 'c', text: 'Nulle part : il suffit d’un agent qui ne se trompe jamais.', feedback: 'Cet agent n’existe pas. Et plus un agent est capable, plus son bouton d’arrêt compte.' },
+        ],
+      },
     },
     concept: [
       {
@@ -166,12 +174,12 @@ export const level12: LevelDefinition = {
           choices: [
             {
               id: 'a',
-              text: 'Pour les actions qui comptent : payer, envoyer, supprimer, publier.',
+              text: 'Pour les actions qui comptent : payer, envoyer, supprimer.',
               correct: true,
               feedback: 'Exact : là où une erreur coûte cher ou s’annule mal.',
             },
-            { id: 'b', text: 'Pour absolument chaque appel d’outil.', feedback: 'Trop de validations, et l’humain clique « oui » sans lire.' },
-            { id: 'c', text: 'Jamais : l’agent sait ce qu’il fait.', feedback: 'C’est l’erreur du début du niveau.' },
+            { id: 'b', text: 'Pour absolument chaque appel d’outil, même une simple lecture.', feedback: 'Trop de validations, et l’humain clique « oui » sans lire.' },
+            { id: 'c', text: 'Jamais : un bon agent sait toujours ce qu’il fait.', feedback: 'C’est l’erreur du début du niveau.' },
             { id: 'd', text: 'Seulement le week-end.', feedback: 'Le moment n’a rien à voir : c’est l’enjeu de l’action qui compte.' },
           ],
           explanation: 'On valide les actions à fort enjeu, et on supervise le reste.',
@@ -180,14 +188,14 @@ export const level12: LevelDefinition = {
           id: 'q-overload',
           prompt: 'Pourquoi demander une validation à chaque micro-étape est-il contre-productif ?',
           choices: [
-            { id: 'a', text: 'Ça coûte des tokens.', feedback: 'Le vrai problème est humain, pas le coût.' },
+            { id: 'a', text: 'Cela coûte des tokens à chaque message envoyé.', feedback: 'Le vrai problème est humain, pas le coût.' },
             {
               id: 'b',
-              text: 'L’humain finit par approuver machinalement, sans lire : la validation ne protège plus.',
+              text: 'L’humain finit par approuver machinalement, sans lire.',
               correct: true,
               feedback: 'Oui : la fatigue d’approbation rend le garde-fou inutile.',
             },
-            { id: 'c', text: 'L’agent se vexe.', feedback: 'Un agent ne se vexe pas.' },
+            { id: 'c', text: 'L’agent se vexe, et finit par travailler moins bien.', feedback: 'Un agent ne se vexe pas.' },
             { id: 'd', text: 'C’est interdit par la loi.', feedback: 'Aucune loi n’impose cela.' },
           ],
           explanation: 'Réserver la validation aux actions qui comptent garde l’attention de l’humain intacte.',
@@ -196,15 +204,15 @@ export const level12: LevelDefinition = {
           id: 'q-kill',
           prompt: 'Qu’est-ce qu’un vrai kill switch pour un agent ?',
           choices: [
-            { id: 'a', text: 'Lui demander poliment de s’arrêter.', feedback: 'Il peut être occupé, en boucle ou manipulé : c’est l’échec n° 2.' },
+            { id: 'a', text: 'Lui demander poliment de s’arrêter dès qu’il aura fini.', feedback: 'Il peut être occupé, en boucle ou manipulé : c’est l’échec n° 2.' },
             {
               id: 'b',
-              text: 'Un moyen d’arrêter net l’agent depuis l’extérieur, sans son accord.',
+              text: 'Un moyen d’arrêter l’agent de l’extérieur, sans son accord.',
               correct: true,
               feedback: 'Exact : l’interruptibilité est garantie par le harnais.',
             },
             { id: 'c', text: 'Un message d’erreur à la fin de la tâche.', feedback: 'Trop tard : la tâche est déjà finie.' },
-            { id: 'd', text: 'Une consigne dans le prompt.', feedback: 'Une consigne n’est pas un interrupteur fiable.' },
+            { id: 'd', text: 'Une consigne dans le prompt : « arrête-toi si je te le dis ».', feedback: 'Une consigne n’est pas un interrupteur fiable.' },
           ],
           explanation: 'L’arrêt vient de l’extérieur, immédiatement, et laisse un état propre.',
         },
@@ -212,15 +220,15 @@ export const level12: LevelDefinition = {
           id: 'q-kill-scope',
           prompt: 'Bob a délégué à des sous-agents et lancé des actions. Que doit faire le bouton d’arrêt ?',
           choices: [
-            { id: 'a', text: 'Arrêter seulement Bob, pas ses sous-agents.', feedback: 'Les sous-agents continueraient : arrêt incomplet.' },
+            { id: 'a', text: 'Arrêter seulement Bob : ses sous-agents finiront leur travail.', feedback: 'Les sous-agents continueraient : arrêt incomplet.' },
             {
               id: 'b',
-              text: 'Couper la boucle, suspendre les sous-agents et geler les actions non confirmées.',
+              text: 'Couper la boucle, les sous-agents et les actions en attente.',
               correct: true,
               feedback: 'Oui : tout s’immobilise, dans un état inspectable.',
             },
             { id: 'c', text: 'Effacer toute la mémoire de Bob.', feedback: 'Inutile et destructeur : on gèle, on n’efface pas.' },
-            { id: 'd', text: 'Attendre la fin des tâches en cours.', feedback: 'Un arrêt d’urgence ne se met pas en file d’attente.' },
+            { id: 'd', text: 'Attendre la fin des tâches en cours, pour ne rien casser.', feedback: 'Un arrêt d’urgence ne se met pas en file d’attente.' },
           ],
           explanation: 'Un bon arrêt couvre toute l’arborescence des agents et des actions.',
         },
@@ -230,13 +238,13 @@ export const level12: LevelDefinition = {
           choices: [
             {
               id: 'a',
-              text: 'Par niveau de risque : plus l’usage est risqué, plus les obligations sont lourdes.',
+              text: 'Par niveau de risque : plus l’usage est risqué, plus il est encadré.',
               correct: true,
               feedback: 'Exact : inacceptable, élevé, limité, minimal.',
             },
             { id: 'b', text: 'Par ordre alphabétique des entreprises.', feedback: 'Rien à voir.' },
-            { id: 'c', text: 'Les mêmes règles pour tous les usages.', feedback: 'Non : l’approche est graduée selon le risque.' },
-            { id: 'd', text: 'Il interdit toute IA en Europe.', feedback: 'Il encadre, il n’interdit que les usages à risque inacceptable.' },
+            { id: 'c', text: 'Avec les mêmes règles pour tous les usages, sans distinction.', feedback: 'Non : l’approche est graduée selon le risque.' },
+            { id: 'd', text: 'Il interdit toute IA en Europe, sauf pour la recherche.', feedback: 'Il encadre, il n’interdit que les usages à risque inacceptable.' },
           ],
           explanation: 'Une approche par le risque, avec supervision humaine exigée pour le haut risque.',
         },
@@ -247,12 +255,12 @@ export const level12: LevelDefinition = {
             { id: 'a', text: 'Tout est entré en vigueur d’un seul coup en 2024.', feedback: 'Non : l’application est progressive.' },
             {
               id: 'b',
-              text: 'Il s’applique par paliers sur plusieurs années, et certaines échéances peuvent encore bouger.',
+              text: 'Il s’applique par paliers, et des échéances peuvent encore bouger.',
               correct: true,
               feedback: 'Oui : interdictions d’abord, obligations haut risque plus tard.',
             },
-            { id: 'c', text: 'Il ne s’appliquera jamais.', feedback: 'Il est bien en vigueur, avec des échéances échelonnées.' },
-            { id: 'd', text: 'Il change chaque semaine.', feedback: 'Les grandes échéances sont fixées par étapes, pas hebdomadaires.' },
+            { id: 'c', text: 'Il ne s’appliquera jamais : le texte a été abandonné.', feedback: 'Il est bien en vigueur, avec des échéances échelonnées.' },
+            { id: 'd', text: 'Il change chaque semaine, selon l’actualité.', feedback: 'Les grandes échéances sont fixées par étapes, pas hebdomadaires.' },
           ],
           explanation: 'Mieux vaut raisonner en paliers que retenir des dates figées.',
         },
@@ -260,15 +268,15 @@ export const level12: LevelDefinition = {
           id: 'q-mandate',
           prompt: 'Que doit contenir un bon mandat de paiement pour un agent ?',
           choices: [
-            { id: 'a', text: 'Juste le numéro de carte.', feedback: 'C’est précisément ce qui a vidé le compte au début du niveau.' },
+            { id: 'a', text: 'Juste le numéro de carte et le code secret.', feedback: 'C’est précisément ce qui a vidé le compte au début du niveau.' },
             {
               id: 'b',
-              text: 'Un plafond, un périmètre (quoi, où), une durée et une preuve de l’accord humain.',
+              text: 'Un plafond, un périmètre, une durée et une preuve d’accord.',
               correct: true,
               feedback: 'Exact : une procuration bornée et traçable.',
             },
-            { id: 'c', text: 'Une autorisation illimitée, pour ne jamais être bloqué.', feedback: 'Illimité = cible rêvée pour une manipulation.' },
-            { id: 'd', text: 'Rien : la confiance suffit.', feedback: 'La confiance ne se conteste pas devant la banque.' },
+            { id: 'c', text: 'Une autorisation illimitée, pour ne jamais être bloqué en route.', feedback: 'Illimité = cible rêvée pour une manipulation.' },
+            { id: 'd', text: 'Rien : la confiance suffit entre Inès et Bob.', feedback: 'La confiance ne se conteste pas devant la banque.' },
           ],
           explanation: 'Plafond, périmètre, durée, preuve d’accord : un paiement maîtrisé et contestable.',
         },
@@ -276,15 +284,15 @@ export const level12: LevelDefinition = {
           id: 'q-brain',
           prompt: 'Bob agit dans le monde réel, et Inès garde la maîtrise. Qu’est-ce qui a changé ?',
           choices: [
-            { id: 'a', text: 'Le modèle est devenu obéissant.', feedback: 'Ce n’est pas une affaire d’obéissance du modèle.' },
+            { id: 'a', text: 'Le modèle est devenu obéissant, après quelques rappels à l’ordre.', feedback: 'Ce n’est pas une affaire d’obéissance du modèle.' },
             {
               id: 'b',
-              text: 'Le harnais garde l’humain aux commandes : validation, bouton d’arrêt, mandats.',
+              text: 'Le harnais garde l’humain aux commandes, jusqu’au bouton d’arrêt.',
               correct: true,
-              feedback: 'Exactement : la gouvernance, pièce par pièce.',
+              feedback: 'Exactement : validations, mandats, arrêt. La gouvernance, pièce par pièce.',
             },
             { id: 'c', text: 'Inès fait tout à la main.', feedback: 'Non : Bob agit, mais sous contrôle.' },
-            { id: 'd', text: 'Bob n’a plus le droit d’agir.', feedback: 'Il agit encore, dans un cadre.' },
+            { id: 'd', text: 'Bob n’a plus le droit d’agir : il donne seulement son avis.', feedback: 'Il agit encore, dans un cadre.' },
           ],
           explanation: 'Gouvernance = garder un humain aux commandes, par le harnais et par les règles.',
         },
@@ -309,7 +317,7 @@ export const level12: LevelDefinition = {
         {
           id: 't12-fatigue',
           question: 'Pourquoi ne pas tout faire valider par l’humain ?',
-          keywords: ['tout', 'valider', 'fatigue', 'machinalement', 'trop', 'clics', 'oui'],
+          keywords: ['tout', 'valider', 'humain', 'fatigue', 'machinalement', 'trop', 'clics', 'oui'],
           answer:
             'Parce qu’un humain à qui l’on demande de confirmer chaque micro-étape finit par cliquer « oui » sans lire : c’est la fatigue d’approbation. Le garde-fou ne protège plus rien. Mieux vaut réserver la validation aux actions à fort enjeu, et superviser le reste. Un moniteur d’auto-école ne reprend pas le volant à chaque virage.',
         },
@@ -337,7 +345,7 @@ export const level12: LevelDefinition = {
         {
           id: 't12-why',
           question: 'Pourquoi encadrer des agents de plus en plus autonomes ?',
-          keywords: ['pourquoi', 'gouvernance', 'autonomie', 'controle', 'maitrise', 'frontiere'],
+          keywords: ['pourquoi', 'encadrer', 'gouvernance', 'autonomes', 'autonomie', 'controle', 'maitrise', 'frontiere'],
           answer:
             'Parce que plus un agent est capable et autonome, plus une erreur ou une manipulation a de conséquences réelles : argent dépensé, messages envoyés, données supprimées. La gouvernance garde un humain aux commandes (validation, bouton d’arrêt, mandats) et s’appuie sur des règles (comme l’EU AI Act). L’autonomie n’a de valeur que si elle reste bornée, traçable et réversible.',
         },

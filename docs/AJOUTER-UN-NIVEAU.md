@@ -14,10 +14,10 @@ Créer `src/content/levels/levelN.ts` :
 
 | Champ | Ce qu'il faut écrire | Contraintes vérifiées par les tests |
 |---|---|---|
-| `problem` | La mission, puis la scène où Bob échoue (`say`, `fail`, `gap`), un bilan et une question de transition | au moins un `fail`, 12 étapes maximum |
+| `problem` | La mission, puis la scène où Bob échoue (`say`, `fail`, `gap`), un bilan, une question de transition et un pronostic (`guess`, obligatoire) | au moins un `fail`, 12 étapes maximum ; `guess` : 3 hypothèses, une seule bonne, un retour pour chacune, 24 mots maximum pour l'énoncé et 16 par hypothèse |
 | `concept` | 1 à 3 écrans : titre, corps, analogie, « à retenir », illustration | 110 mots maximum par écran, analogie de 60 mots maximum, le terme d'une carte ne doit pas apparaître dans son analogie |
 | `minigame` | L'identifiant du mini-jeu (clé du registre), son titre, son intro, l'XP maximale | identifiant présent dans `MINIGAMES` |
-| `boss` | Nom, sprite, répliques, `passRatio`, questions | au moins 5 questions, une seule bonne réponse, une explication par choix, bonne réponse pas toujours au même endroit, sprite présent dans `BOSS_SPRITES` |
+| `boss` | Nom, sprite, répliques, `passRatio`, questions | au moins 5 questions, une seule bonne réponse, une explication par choix, bonne réponse pas toujours au même endroit ni plus longue que les autres, sprite présent dans `BOSS_SPRITES` |
 | `reward` | XP, identifiants des cartes gagnées, réplique de Bob | cartes existantes et rattachées au niveau |
 | `tutor` | Questions-réponses du tuteur hors-ligne, mots-clés, suggestions | mots-clés en minuscules et sans accents, identifiants uniques |
 
@@ -26,6 +26,10 @@ couleur), `` `code` ``, listes `- ` ou `1. `, paragraphes séparés par une lign
 vide. La flèche `→` est dessinée en pixel art. Les espaces insécables françaises
 sont ajoutées automatiquement. Éviter les glyphes absents des polices pixel
 (`←`, `≈`, `≤`, `✓`, indices) : les mettre en `` `code` `` au besoin.
+
+Longueur des réponses : la bonne ne doit pas se repérer à l'œil. Si elle a besoin
+d'un détail de plus, mets-le dans son explication. Les tests comptent les cas où
+la bonne réponse est la plus longue, pour le boss, les pronostics et les mini-jeux.
 
 Rappels de ton : aucun jargon sans explication, une analogie concrète par
 concept, des écrans courts, et chaque affirmation technique doit rester vraie
@@ -61,6 +65,8 @@ Types de manches disponibles (`src/minigames/kit/types.ts`) :
 - `pick` : cocher tout ce qui convient (score de Jaccard) ;
 - `budget` : choisir sous une contrainte chiffrée (tokens, euros…) ;
 - `custom` : un composant React maison qui reçoit `{ onDone: (score) => void }`.
+  Mets chaque étape dans `StepZone` et utilise `ValidateButton` (`src/minigames/shared.tsx`) :
+  la suite s'affiche alors à l'écran, et le clavier y reste.
 
 Les manches `custom` servent aux ateliers sur mesure : l'atelier de montage du
 harnais (niveau 7, `minigames/assembly/`), le bac à sable d'injection (niveau 11,

@@ -46,7 +46,7 @@ export function GlossaryCardView({
         <T>{card.definition}</T>
       </span>
       <span className="gcard__foot">
-        <span>Niv. {level?.badge}</span>
+        <span>{card.bonus ? 'Arcade' : `Niv. ${level?.badge}`}</span>
         <span>{RARITY_LABEL[card.rarity]}</span>
       </span>
     </>

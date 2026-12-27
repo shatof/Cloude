@@ -1,8 +1,11 @@
 import { HARNESS_PIECES } from '../game/harness';
+import { BOB_MINI, CABINETS_OFF, CABINETS_ON, CARPET, MEDALS, TILE_DOOR, TILE_FILE, TILE_VISITED } from '../sprites/arcade';
 import { BOB_FACES } from '../sprites/bob';
 import { BobSprite } from '../sprites/BobSprite';
 import { BOSS_SPRITES } from '../sprites/bosses';
+import { DEFENSE_SPRITES, MESSAGE_SPRITES } from '../sprites/defense';
 import { ICONS, pieceIcon } from '../sprites/icons';
+import { OBSTACLE_SPRITES } from '../sprites/obstacles';
 import { PixelArt } from '../sprites/PixelArt';
 import type { BobMood } from '../content/types';
 
@@ -55,6 +58,49 @@ export function SpriteGallery() {
           {Object.entries(BOSS_SPRITES).map(([id, sprite]) => (
             <figure key={id}>
               <PixelArt layers={[sprite]} scale={8} />
+              <figcaption>{id}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+      <section>
+        <h2>Arcade : bornes, médailles, plateau</h2>
+        <div className="gallery__row">
+          {Object.entries(CABINETS_ON).map(([id, sprite]) => (
+            <figure key={id}>
+              <PixelArt layers={[sprite]} scale={4} />
+              <figcaption>{id}</figcaption>
+            </figure>
+          ))}
+          <PixelArt layers={[CABINETS_OFF.pluie]} scale={4} />
+        </div>
+        <div className="gallery__row">
+          {Object.values(MEDALS).map((sprite, i) => (
+            <PixelArt key={i} layers={[sprite]} scale={6} />
+          ))}
+          {[BOB_MINI, TILE_FILE, TILE_DOOR, TILE_VISITED].map((sprite, i) => (
+            <PixelArt key={i} layers={[sprite]} scale={6} />
+          ))}
+          <PixelArt layers={[CARPET]} scale={6} />
+        </div>
+      </section>
+      <section>
+        <h2>Obstacles de Mission longue</h2>
+        <div className="gallery__row">
+          {Object.entries(OBSTACLE_SPRITES).map(([id, sprite]) => (
+            <figure key={id}>
+              <PixelArt layers={[sprite]} scale={6} />
+              <figcaption>{id}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+      <section>
+        <h2>Défense en profondeur</h2>
+        <div className="gallery__row">
+          {Object.entries({ ...DEFENSE_SPRITES, ...MESSAGE_SPRITES }).map(([id, sprite]) => (
+            <figure key={id}>
+              <PixelArt layers={[sprite]} scale={4} />
               <figcaption>{id}</figcaption>
             </figure>
           ))}

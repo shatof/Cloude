@@ -100,6 +100,14 @@ export const level2: LevelDefinition = {
       summary:
         'Agir, c’est bien. Encore faut-il savoir **quels outils existent**, **à quoi ils servent** et **comment remplir leurs paramètres**. C’est exactement ce que le harnais doit déclarer au modèle… puis vérifier.',
       question: 'Comment un harnais présente-t-il ses outils à un modèle ?',
+      guess: {
+        prompt: 'Inès a donné les noms des outils, et Bob s’est encore trompé. Que fallait-il ajouter ?',
+        options: [
+          { id: 'a', text: 'Une description de chaque outil et de ses paramètres.', correct: true, feedback: 'Un nom seul laisse deviner. La description dit quand s’en servir et comment le remplir.' },
+          { id: 'b', text: 'Davantage d’outils, pour qu’il ait toujours le choix.', feedback: 'Au contraire : plus il y a d’outils mal décrits, plus il est facile de se tromper.' },
+          { id: 'c', text: 'Un rappel : « fais bien attention aux noms des outils ».', feedback: 'L’attention n’y peut rien : l’information qui manque n’est écrite nulle part.' },
+        ],
+      },
     },
     concept: [
       {
@@ -160,9 +168,9 @@ export const level2: LevelDefinition = {
           prompt: 'Qu’envoie le harnais au modèle pour lui présenter un outil ?',
           choices: [
             { id: 'a', text: 'Son nom, une description et le schéma de ses paramètres.', correct: true, feedback: 'Oui : c’est tout ce que le modèle voit de l’outil.' },
-            { id: 'b', text: 'Le code source complet de l’outil.', feedback: 'Le modèle ne voit pas le code : seulement la fiche de l’outil.' },
+            { id: 'b', text: 'Le code source complet de l’outil, pour qu’il le comprenne.', feedback: 'Le modèle ne voit pas le code : seulement la fiche de l’outil.' },
             { id: 'c', text: 'Rien : le modèle devine les outils disponibles.', feedback: 'Deviner, c’est ce qui a fait échouer Bob : un outil non déclaré n’existe pas pour lui.' },
-            { id: 'd', text: 'Un tutoriel vidéo.', feedback: 'Le modèle reçoit du texte structuré, pas une vidéo.' },
+            { id: 'd', text: 'Un tutoriel vidéo, que le modèle regarde une seule fois.', feedback: 'Le modèle reçoit du texte structuré, pas une vidéo.' },
           ],
           explanation: 'Définition d’outil = nom + description + schéma des paramètres. Le modèle choisit d’après la description.',
         },
@@ -170,15 +178,15 @@ export const level2: LevelDefinition = {
           id: 'q-unknown',
           prompt: 'Bob appelle `envoyer_sms`, un outil qui n’existe pas. Que doit faire le harnais ?',
           choices: [
-            { id: 'a', text: 'Exécuter l’outil dont le nom ressemble le plus.', feedback: 'Deviner à la place du modèle pourrait déclencher une action non voulue.' },
+            { id: 'a', text: 'Exécuter à la place l’outil dont le nom ressemble le plus.', feedback: 'Deviner à la place du modèle pourrait déclencher une action non voulue.' },
             {
               id: 'b',
-              text: 'Refuser l’appel et renvoyer une erreur claire : « outil inconnu, outils disponibles : … ».',
+              text: 'Refuser, et renvoyer une erreur claire avec la liste des outils.',
               correct: true,
               feedback: 'Exact : l’erreur devient une observation qui permet à Bob de corriger.',
             },
-            { id: 'c', text: 'Arrêter définitivement l’agent.', feedback: 'Trop radical : une erreur explicite suffit souvent à corriger le tir.' },
-            { id: 'd', text: 'Ignorer l’appel sans rien dire.', feedback: 'Bob croirait que l’action a eu lieu : c’est pire.' },
+            { id: 'c', text: 'Arrêter définitivement l’agent, qui n’est plus fiable.', feedback: 'Trop radical : une erreur explicite suffit souvent à corriger le tir.' },
+            { id: 'd', text: 'Ignorer l’appel sans rien dire, et passer au tour suivant.', feedback: 'Bob croirait que l’action a eu lieu : c’est pire.' },
           ],
           explanation: 'Le harnais valide chaque appel et renvoie des erreurs compréhensibles : c’est ce qui rend la boucle robuste.',
         },
@@ -187,10 +195,10 @@ export const level2: LevelDefinition = {
           prompt: 'Pourquoi la description d’un outil est-elle si importante ?',
           choices: [
             { id: 'a', text: 'Elle sert uniquement de documentation pour les humains.', feedback: 'Elle sert surtout au modèle, qui ne voit rien d’autre de l’outil.' },
-            { id: 'b', text: 'Elle accélère l’exécution de l’outil.', feedback: 'La description n’a aucun effet sur la vitesse d’exécution.' },
+            { id: 'b', text: 'Elle accélère l’exécution de l’outil en préparant les données.', feedback: 'La description n’a aucun effet sur la vitesse d’exécution.' },
             {
               id: 'c',
-              text: 'C’est d’après elle que le modèle décide quand et comment utiliser l’outil.',
+              text: 'Elle dit au modèle quand et comment se servir de l’outil.',
               correct: true,
               feedback: 'Oui : une description vague donne des choix au hasard.',
             },
@@ -204,11 +212,11 @@ export const level2: LevelDefinition = {
           choices: [
             {
               id: 'a',
-              text: 'Préciser le format dans le schéma et la description, puis valider l’appel.',
+              text: 'Préciser le format dans le schéma, puis valider l’appel.',
               correct: true,
               feedback: 'Oui : un paramètre contraint et validé élimine l’ambiguïté.',
             },
-            { id: 'b', text: 'Espérer que le modèle devine le bon format.', feedback: 'Espérer n’est pas une stratégie : il faut contraindre et valider.' },
+            { id: 'b', text: 'Compter sur le modèle : il a vu beaucoup de dates, il devinera.', feedback: 'Espérer n’est pas une stratégie : il faut contraindre et valider.' },
             { id: 'c', text: 'Accepter n’importe quelle date et corriger plus tard.', feedback: 'Une date mal interprétée crée un événement au mauvais jour.' },
             { id: 'd', text: 'Interdire les dates.', feedback: 'L’outil ne servirait plus à rien !' },
           ],
@@ -218,10 +226,10 @@ export const level2: LevelDefinition = {
           id: 'q-result',
           prompt: 'Que fait le harnais du résultat d’un outil ?',
           choices: [
-            { id: 'a', text: 'Il l’affiche à l’utilisateur et s’arrête.', feedback: 'Le modèle en a besoin pour décider de la suite.' },
-            { id: 'b', text: 'Il l’ajoute au contexte du modèle, qui s’en sert pour la suite.', correct: true, feedback: 'Exact : c’est l’étape « observer » de la boucle.' },
+            { id: 'a', text: 'Il l’affiche à l’utilisateur, et la mission s’arrête là.', feedback: 'Le modèle en a besoin pour décider de la suite.' },
+            { id: 'b', text: 'Il l’ajoute au contexte, pour que le modèle s’en serve.', correct: true, feedback: 'Exact : c’est l’étape « observer » de la boucle.' },
             { id: 'c', text: 'Il le jette : l’action a déjà eu lieu.', feedback: 'Sans résultat, Bob ignorerait si l’action a réussi.' },
-            { id: 'd', text: 'Il réentraîne le modèle avec.', feedback: 'Aucun réentraînement : le résultat entre seulement dans le contexte.' },
+            { id: 'd', text: 'Il réentraîne le modèle avec, pour la prochaine fois.', feedback: 'Aucun réentraînement : le résultat entre seulement dans le contexte.' },
           ],
           explanation: 'Résultat d’outil = observation. Attention : il occupe aussi de la place dans la fenêtre de contexte.',
         },
@@ -229,12 +237,12 @@ export const level2: LevelDefinition = {
           id: 'q-too-many',
           prompt: 'Ton harnais propose 25 outils, dont 6 variantes de « chercher ». Quel est le risque ?',
           choices: [
-            { id: 'a', text: 'Aucun : plus il y a d’outils, mieux c’est.', feedback: 'Trop d’outils proches embrouillent le choix et remplissent le contexte.' },
+            { id: 'a', text: 'Aucun : plus un agent a d’outils, plus il sait faire de choses.', feedback: 'Trop d’outils proches embrouillent le choix et remplissent le contexte.' },
             { id: 'b', text: 'Le modèle tapera moins vite.', feedback: 'Le problème n’est pas la vitesse, mais le choix et la place prise dans le contexte.' },
-            { id: 'c', text: 'Les outils vont se bloquer entre eux.', feedback: 'Ils ne se bloquent pas : c’est le modèle qui s’y perd.' },
+            { id: 'c', text: 'Les outils vont se bloquer entre eux en s’exécutant.', feedback: 'Ils ne se bloquent pas : c’est le modèle qui s’y perd.' },
             {
               id: 'd',
-              text: 'Le modèle hésite entre des outils similaires, et leurs définitions occupent beaucoup de contexte.',
+              text: 'Le modèle hésite, et les définitions encombrent son contexte.',
               correct: true,
               feedback: 'Oui : quelques outils bien distincts, c’est plus fiable.',
             },
@@ -245,10 +253,10 @@ export const level2: LevelDefinition = {
           id: 'q-brain',
           prompt: 'Bob a maintenant une ceinture à outils. Qu’est-ce qui a changé dans son cerveau ?',
           choices: [
-            { id: 'a', text: 'Il a appris à programmer chaque outil.', feedback: 'Il n’a rien appris : il lit des fiches et écrit des appels.' },
-            { id: 'b', text: 'Rien : le harnais lui décrit des outils et exécute ses appels.', correct: true, feedback: 'Exactement : même cerveau, nouvelle pièce de harnais.' },
+            { id: 'a', text: 'Il a appris à programmer chaque outil en lisant sa description.', feedback: 'Il n’a rien appris : il lit des fiches et écrit des appels.' },
+            { id: 'b', text: 'Rien : le harnais décrit les outils et exécute ses appels.', correct: true, feedback: 'Exactement : même cerveau, nouvelle pièce de harnais.' },
             { id: 'c', text: 'Il a grossi pour contenir les outils.', feedback: 'Les outils vivent dans le harnais, pas dans les poids du modèle.' },
-            { id: 'd', text: 'Il peut désormais exécuter du code tout seul.', feedback: 'Il écrit des demandes ; c’est le harnais qui exécute.' },
+            { id: 'd', text: 'Il peut désormais exécuter du code tout seul, sans harnais.', feedback: 'Il écrit des demandes ; c’est le harnais qui exécute.' },
           ],
           explanation: 'Les outils sont une pièce du harnais : le modèle, lui, reste le même.',
         },

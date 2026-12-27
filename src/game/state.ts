@@ -1,4 +1,7 @@
-import { CARDS, LEVELS, getLevel } from '../content/levels';
+import { getGame } from '../arcade/games';
+import { MEDAL_XP, applyDaily, cardsForMedal, medalOf, recordScore, recordStage } from '../arcade/medals';
+import { emptyArcadeSave, type ArcadeSave } from '../arcade/types';
+import { ALL_CARDS, LEVELS, getLevel } from '../content/levels';
 import { PHASES, type LevelDefinition, type LevelId, type PhaseId } from '../content/types';
 import { HARNESS_PIECES } from './harness';
 import { applyReviewAnswer } from './review';
@@ -52,6 +55,7 @@ export interface SaveData {
   cards: string[];
   pieces: string[];
   review: ReviewState;
+  arcade: ArcadeSave;
   settings: Settings;
   flags: { introSeen: boolean };
 }
@@ -78,6 +82,7 @@ export function createInitialSave(settings: Settings = DEFAULT_SETTINGS): SaveDa
     cards: [],
     pieces: [],
     review: { session: 0, boxes: {}, mastered: [] },
+    arcade: emptyArcadeSave(),
     settings: { ...settings },
     flags: { introSeen: false },
   };
@@ -95,6 +100,9 @@ export type GameAction =
   | { type: 'reward/claim'; levelId: LevelId }
   | { type: 'review/answer'; flashcardId: string; known: boolean }
   | { type: 'review/sessionEnd' }
+  /** Partie d'arcade terminée. `day` : seulement pour le défi du jour. */
+  | { type: 'arcade/done'; gameId: string; score: number; day?: string }
+  | { type: 'arcade/stage'; gameId: string; stageId: string; stars: number }
   | { type: 'settings/update'; patch: Partial<Settings> }
   | { type: 'intro/seen' }
   | { type: 'save/replace'; data: SaveData }
@@ -116,6 +124,19 @@ function clamp01(n: number): number {
 function withLevel(save: SaveData, levelId: LevelId, update: (p: LevelProgress) => LevelProgress): SaveData {
   const current = save.levels[levelId] ?? emptyLevelProgress();
   return { ...save, levels: { ...save.levels, [levelId]: update(current) } };
+}
+
+/** Après une partie d'arcade : cartes bonus et XP de la médaille atteinte. */
+function withMedalRewards(save: SaveData, gameId: string): SaveData {
+  const spec = getGame(gameId);
+  if (!spec) return save;
+  const medal = medalOf(save.arcade, spec);
+  const missing = cardsForMedal(spec, medal).filter((id) => !save.cards.includes(id));
+  return {
+    ...save,
+    cards: missing.length > 0 ? [...save.cards, ...missing] : save.cards,
+    xpLedger: awardXp(save.xpLedger, `arcade:${gameId}`, MEDAL_XP[medal]).ledger,
+  };
 }
 
 function unlockPhase(p: LevelProgress, phase: PhaseId): LevelProgress {
@@ -187,6 +208,19 @@ export function gameReducer(save: SaveData, action: GameAction): SaveData {
     }
     case 'review/sessionEnd':
       return { ...save, review: { ...save.review, session: save.review.session + 1 } };
+    case 'arcade/done': {
+      const spec = getGame(action.gameId);
+      if (spec?.kind !== 'score') return save;
+      let arcade = recordScore(save.arcade, spec, action.score);
+      if (action.day) arcade = { ...arcade, daily: applyDaily(arcade.daily, action.day) };
+      return withMedalRewards({ ...save, arcade }, spec.id);
+    }
+    case 'arcade/stage': {
+      const spec = getGame(action.gameId);
+      if (spec?.kind !== 'etapes' || !spec.stages.some((s) => s.id === action.stageId)) return save;
+      const arcade = recordStage(save.arcade, spec, action.stageId, action.stars);
+      return arcade === save.arcade ? save : withMedalRewards({ ...save, arcade }, spec.id);
+    }
     case 'settings/update':
       return { ...save, settings: { ...save.settings, ...action.patch } };
     case 'intro/seen':
@@ -258,5 +292,5 @@ export function ownedPieces(save: SaveData) {
 }
 
 export function ownedCards(save: SaveData) {
-  return CARDS.filter((c) => save.cards.includes(c.id));
+  return ALL_CARDS.filter((c) => save.cards.includes(c.id));
 }

@@ -115,6 +115,14 @@ export const level0: LevelDefinition = {
       summary:
         'Trois échecs. Pourtant, le cerveau de Bob a « lu » une immense partie du Web. Le souci n’est pas son intelligence : c’est la façon dont un LLM **lit**, **écrit** et **voit** le texte.',
       question: 'Ouvrons le capot du LLM pour comprendre ces trois ratés.',
+      guess: {
+        prompt: 'D’après toi, pourquoi Bob compte-t-il mal les « r » ?',
+        options: [
+          { id: 'a', text: 'Il a mal appris le français, surtout les mots composés.', feedback: 'Il l’écrit pourtant très bien. C’est la façon dont le texte lui arrive qui pose problème.' },
+          { id: 'b', text: 'Il ne voit pas les lettres, seulement des morceaux de mots.', correct: true, feedback: 'Ces morceaux s’appellent des tokens : c’est la première chose que tu vas découvrir.' },
+          { id: 'c', text: 'Il est allé trop vite, il suffit de lui demander de relire.', feedback: 'Relire le même texte ne change rien : les lettres n’y sont toujours pas visibles.' },
+        ],
+      },
     },
     concept: [
       {
@@ -176,18 +184,18 @@ export const level0: LevelDefinition = {
           choices: [
             {
               id: 'a',
-              text: 'Il voit des tokens (des morceaux de mots numérotés), pas les lettres une à une.',
+              text: 'Il voit des tokens, pas les lettres une à une.',
               correct: true,
               feedback: 'Exact. Pour compter, il doit deviner l’orthographe cachée dans chaque token.',
             },
             {
               id: 'b',
-              text: 'Il n’a jamais appris l’alphabet.',
+              text: 'Il n’a jamais appris l’alphabet : personne ne le lui a montré.',
               feedback: 'Il a vu énormément de texte… mais toujours découpé en tokens, jamais lettre par lettre.',
             },
             {
               id: 'c',
-              text: 'Les accents font planter le modèle.',
+              text: 'Les accents et les traits d’union font planter le modèle.',
               feedback: 'Les accents sont découpés en tokens comme le reste : ce n’est pas la cause.',
             },
             {
@@ -205,7 +213,7 @@ export const level0: LevelDefinition = {
           choices: [
             {
               id: 'a',
-              text: 'Il cherche la réponse exacte dans une base de données.',
+              text: 'Il cherche la réponse exacte dans une grande base de données.',
               feedback: 'Il n’interroge aucune base : il génère le texte.',
             },
             {
@@ -234,18 +242,18 @@ export const level0: LevelDefinition = {
           choices: [
             {
               id: 'a',
-              text: 'Son horloge interne est déréglée.',
+              text: 'Son horloge interne s’est déréglée depuis son entraînement.',
               feedback: 'Un LLM n’a pas d’horloge du tout.',
             },
             {
               id: 'b',
-              text: 'Il complète la phrase avec une suite plausible, sans aucun accès à la date réelle.',
+              text: 'Il écrit une suite plausible, sans accès à la date réelle.',
               correct: true,
               feedback: 'Oui : plausible ne veut pas dire vrai. C’est une hallucination.',
             },
             {
               id: 'c',
-              text: 'Il ment pour cacher qu’il ne sait pas.',
+              text: 'Il ment, pour ne pas avouer qu’il ne connaît pas la date.',
               feedback: 'Mentir suppose une intention ; ici, c’est la mécanique de prédiction qui parle.',
             },
             {
@@ -263,7 +271,7 @@ export const level0: LevelDefinition = {
           choices: [
             {
               id: 'a',
-              text: 'La quantité maximale de tokens que le modèle peut prendre en compte en une fois.',
+              text: 'La quantité maximale de tokens que le modèle traite en une fois.',
               correct: true,
               feedback: 'Exact. Tout ce qui dépasse n’est pas vu.',
             },
@@ -292,23 +300,23 @@ export const level0: LevelDefinition = {
           choices: [
             {
               id: 'a',
-              text: 'Tout : il a une mémoire parfaite.',
+              text: 'Tout : il a une mémoire parfaite, qui grandit à chaque message.',
               feedback: 'Sans l’historique renvoyé, il repart de zéro.',
             },
             {
               id: 'b',
-              text: 'Rien : c’est le programme autour qui lui renvoie l’historique à chaque appel.',
+              text: 'Rien : le programme autour lui renvoie l’historique à chaque appel.',
               correct: true,
               feedback: 'Oui ! Ce programme autour du modèle, c’est le début du harnais.',
             },
             {
               id: 'c',
-              text: 'Seulement les 10 derniers messages.',
+              text: 'Seulement les 10 derniers messages, les autres s’effacent.',
               feedback: 'Ce n’est pas le modèle qui choisit : il ne garde rien du tout.',
             },
             {
               id: 'd',
-              text: 'Uniquement les informations importantes.',
+              text: 'Uniquement les informations importantes, qu’il trie lui-même.',
               feedback: 'Le modèle ne trie rien entre deux appels : il est sans état.',
             },
           ],
@@ -326,18 +334,18 @@ export const level0: LevelDefinition = {
             },
             {
               id: 'b',
-              text: 'Une partie du texte (souvent le début) est coupée, ou la requête est refusée.',
+              text: 'Une partie du texte est coupée, ou la requête est refusée.',
               correct: true,
-              feedback: 'Exact. D’où l’intérêt de surveiller le remplissage.',
+              feedback: 'Exact, et c’est souvent le début qui disparaît. D’où l’intérêt de surveiller le remplissage.',
             },
             {
               id: 'c',
-              text: 'Le modèle compresse tout sans rien perdre.',
+              text: 'Le modèle compresse tout le texte, sans rien perdre du sens.',
               feedback: 'Aucune compression magique : résumer est un choix du harnais (la compaction, au niveau 7).',
             },
             {
               id: 'd',
-              text: 'La fenêtre s’agrandit automatiquement.',
+              text: 'La fenêtre s’agrandit automatiquement, le temps de répondre.',
               feedback: 'Sa taille est fixée par le modèle.',
             },
           ],
@@ -350,17 +358,17 @@ export const level0: LevelDefinition = {
           choices: [
             {
               id: 'a',
-              text: 'À refroidir les serveurs.',
+              text: 'À refroidir les serveurs quand le modèle calcule beaucoup.',
               feedback: 'Bien essayé ! C’est un réglage de génération, pas de climatisation.',
             },
             {
               id: 'b',
-              text: 'À rendre le modèle plus savant.',
+              text: 'À rendre le modèle plus savant sur les sujets difficiles.',
               feedback: 'Elle ne change pas ce que le modèle sait, seulement la façon dont il tire le token suivant.',
             },
             {
               id: 'c',
-              text: 'À régler le hasard du tirage : basse, le plus probable ; haute, plus de variété.',
+              text: 'À régler la part de hasard dans le choix du token.',
               correct: true,
               feedback: 'Oui. Haute température : plus de variété… et plus de risques.',
             },

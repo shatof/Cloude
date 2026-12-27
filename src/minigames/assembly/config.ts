@@ -55,11 +55,11 @@ export const assemblyConfig: MiniGameConfig = {
           options: [
             {
               id: 'tiers',
-              text: 'Non : autoriser le sûr, demander pour le risqué, interdire le dangereux',
+              text: 'Non : tout dépend du risque de chaque commande',
               correct: true,
-              feedback: 'Trop de demandes, et Karim finit par tout valider sans lire : les confirmations perdent leur sens.',
+              feedback: 'Autoriser le sûr, demander pour le risqué, interdire le dangereux. À force de tout demander, Karim validerait sans lire.',
             },
-            { id: 'all', text: 'Oui, on n’est jamais trop prudent', feedback: 'Des dizaines de confirmations par mission : Karim cliquera « oui » machinalement.' },
+            { id: 'all', text: 'Oui : on n’est jamais trop prudent avec un agent', feedback: 'Des dizaines de confirmations par mission : Karim cliquera « oui » machinalement.' },
             { id: 'none', text: 'Non : on n’en demande jamais, l’agent sait ce qu’il fait', feedback: 'C’est ainsi que `rm -rf ~/projets` est passé au début du niveau.' },
             { id: 'random', text: 'Une fois sur deux, au hasard', feedback: 'Une règle doit dépendre du risque de l’action, pas du hasard.' },
           ],
@@ -69,19 +69,19 @@ export const assemblyConfig: MiniGameConfig = {
           id: 'set-turns',
           prompt: 'Combien de tours maximum laisser à Bob pour cette mission ?',
           options: [
-            { id: 'one', text: '1 tour', feedback: 'Impossible de corriger un bug en un seul pas : c’est retirer la boucle.' },
-            { id: 'fit', text: 'Une limite adaptée à la tâche, par exemple 100 tours, avec un budget maximum', correct: true, feedback: 'Assez pour finir, pas assez pour ruiner Karim si ça tourne mal.' },
+            { id: 'one', text: '1 seul tour, pour aller vite', feedback: 'Impossible de corriger un bug en un seul pas : c’est retirer la boucle.' },
+            { id: 'fit', text: 'Une limite large, doublée d’un budget maximum', correct: true, feedback: 'Par exemple 100 tours : assez pour finir, pas assez pour ruiner Karim si ça tourne mal.' },
             { id: 'inf', text: 'Aucune limite : il s’arrêtera bien un jour', feedback: 'Sans limite, une boucle peut tourner toute la nuit.' },
-            { id: 'ask', text: 'Le modèle choisit lui-même sa limite', feedback: 'Une limite qu’on fixe soi-même n’est pas un garde-fou.' },
+            { id: 'ask', text: 'Celle que le modèle choisit lui-même au départ', feedback: 'Une limite qu’on fixe soi-même n’est pas un garde-fou.' },
           ],
         },
         {
           id: 'set-compact',
           prompt: 'Lors d’une compaction, que doit garder le résumé ?',
           options: [
-            { id: 'keep', text: 'L’objectif, les décisions, les fichiers modifiés et la dernière erreur', correct: true, feedback: 'C’est ce qui permet de reprendre le travail sans repartir de zéro.' },
-            { id: 'all', text: 'Tout, mot pour mot', feedback: 'Ce n’est plus un résumé : le contexte déborderait encore.' },
-            { id: 'last', text: 'Seulement le dernier message', feedback: 'Bob oublierait l’objectif et ce qu’il a déjà essayé.' },
+            { id: 'keep', text: 'L’objectif, les décisions et la dernière erreur', correct: true, feedback: 'Avec la liste des fichiers modifiés, c’est ce qui permet de reprendre sans repartir de zéro.' },
+            { id: 'all', text: 'Tout, mot pour mot, pour ne rien perdre', feedback: 'Ce n’est plus un résumé : le contexte déborderait encore.' },
+            { id: 'last', text: 'Seulement le dernier message, le plus récent', feedback: 'Bob oublierait l’objectif et ce qu’il a déjà essayé.' },
             { id: 'jokes', text: 'Les échanges les plus sympathiques', feedback: 'Le ton importe peu : ce sont les faits utiles qui comptent.' },
           ],
           explanation: 'Compacter, c’est perdre du détail : on choisit ce qui doit survivre.',
@@ -90,10 +90,10 @@ export const assemblyConfig: MiniGameConfig = {
           id: 'set-hook',
           prompt: 'Pourquoi un hook plutôt qu’une consigne « pense à lancer le formateur » dans le prompt ?',
           options: [
-            { id: 'sure', text: 'Le hook s’exécute à coup sûr ; une consigne peut être oubliée', correct: true, feedback: 'Un hook est du code lancé par le harnais : il ne dépend pas de la mémoire du modèle.' },
+            { id: 'sure', text: 'Le hook s’exécute à coup sûr, la consigne non', correct: true, feedback: 'Un hook est du code lancé par le harnais : il ne dépend pas de la mémoire du modèle.' },
             { id: 'smart', text: 'Le hook rend le modèle plus intelligent', feedback: 'Le modèle ne change pas : c’est le harnais qui agit.' },
             { id: 'cheap', text: 'Le hook coûte plus de tokens, donc il est meilleur', feedback: 'Un hook ne coûte souvent aucun token : c’est un simple script.' },
-            { id: 'same', text: 'Aucune différence', feedback: 'Si : l’un est garanti, l’autre seulement probable.' },
+            { id: 'same', text: 'Aucune différence : les deux se valent', feedback: 'Si : l’un est garanti, l’autre seulement probable.' },
           ],
         },
         {

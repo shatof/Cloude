@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { evaluateFinalBoss, type FinalBossCase, type FinalBossFeedback } from '../../ai/finalBoss';
 import { useAiStatus } from '../../ai/useAi';
 import { HARNESS_PIECES } from '../../game/harness';
 import { useGame } from '../../game/GameContext';
+import { revealStart } from '../../ui/focus';
 import { Icon } from '../../ui/Icon';
 import { T } from '../../ui/typography';
 import { FINAL_CASES } from './cases';
@@ -114,6 +115,12 @@ export function ArchitectRound({ onDone }: { onDone: (score: number) => void }) 
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ data: FinalBossFeedback; source: 'fallback' | 'model'; notice?: string } | null>(null);
   const [best, setBest] = useState(0);
+  const resultRef = useRef<HTMLElement>(null);
+
+  // La note s'affiche en haut à droite, le bouton est en bas à gauche : on y ramène l'écran.
+  useEffect(() => {
+    if (result) revealStart(resultRef.current);
+  }, [result]);
 
   const chooseCase = (c: FinalBossCase) => {
     sfx('click');
@@ -155,7 +162,7 @@ export function ArchitectRound({ onDone }: { onDone: (score: number) => void }) 
   return (
     <div className="mg-round">
       <p className="mg-instructions">
-        Épreuve d’architecte : **conçois le harnais complet** de Bob pour un cas réel. Choisis les pièces, règle-les, et **justifie tes choix**. Un
+        Épreuve d’architecte : <b>conçois le harnais complet</b> de Bob pour un cas réel. Choisis les pièces, règle-les, et <b>justifie tes choix</b>. Un
         bon architecte met l’essentiel, évite le superflu, et ne laisse aucune faille de sécurité.
       </p>
 
@@ -233,13 +240,15 @@ export function ArchitectRound({ onDone }: { onDone: (score: number) => void }) 
             />
           </label>
 
-          <button type="button" className="btn" disabled={!ready || busy} onClick={submit}>
-            <Icon name="trophy" size={12} /> {busy ? 'Évaluation…' : result ? 'Réévaluer le harnais' : 'Soumettre le harnais'}
-          </button>
-          {!ready ? <p className="muted">Choisis tous les réglages et écris quelques phrases de justification pour soumettre.</p> : null}
+          <div className="mg-launch">
+            <button type="button" className="btn" disabled={!ready || busy} onClick={submit}>
+              <Icon name="trophy" size={12} /> {busy ? 'Évaluation…' : result ? 'Réévaluer le harnais' : 'Soumettre le harnais'}
+            </button>
+            {!ready ? <p className="muted">Choisis tous les réglages et écris quelques phrases de justification pour soumettre.</p> : null}
+          </div>
         </section>
 
-        <section className="arch__result" aria-live="polite">
+        <section className="arch__result" aria-live="polite" ref={resultRef}>
           <h3 className="assembly__title">Évaluation {connected ? '(modèle connecté)' : '(grille automatique)'}</h3>
           {result ? (
             <>

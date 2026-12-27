@@ -1,0 +1,984 @@
+/* ==========================================================================
+   Salle d'arcade : la salle, la page de jeu, les éléments communs aux jeux
+   ========================================================================== */
+
+.arcade {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+}
+
+/* --- La salle ------------------------------------------------------------- */
+
+.hall {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  margin: var(--px);
+  padding-top: 0;
+  background: var(--surface);
+  box-shadow:
+    calc(var(--px) * -1) 0 0 0 var(--night),
+    var(--px) 0 0 0 var(--night),
+    0 calc(var(--px) * -1) 0 0 var(--night),
+    0 var(--px) 0 0 var(--night);
+}
+
+.hall__sign {
+  padding: 14px 26px 16px;
+  background: var(--ink);
+  box-shadow:
+    inset 0 0 0 4px var(--gold),
+    inset 0 0 0 8px var(--ink),
+    inset 0 0 0 10px var(--coral);
+}
+
+.hall__sign h1 {
+  color: var(--gold);
+  font-size: 1.1rem;
+}
+
+:root.readable .hall__sign h1 {
+  font-size: 1.5rem;
+}
+
+.hall__pitch {
+  max-width: 68ch;
+  margin: 14px 20px 26px;
+  text-align: center;
+  color: var(--paper);
+}
+
+.hall__floor {
+  width: 100%;
+  background-color: var(--ink);
+  background-repeat: repeat-x;
+  background-position: left bottom;
+  background-size: 128px 64px;
+  image-rendering: pixelated;
+}
+
+.hall__row {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 0 12px;
+  /* Le mur descend jusqu'au pied des bornes ; la moquette commence dessous. */
+  background: linear-gradient(to bottom, var(--surface) 0 164px, var(--night) 164px 172px, transparent 172px);
+}
+
+.cab {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 148px;
+  padding: 18px 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--steel);
+  cursor: pointer;
+  transition: transform 160ms steps(4);
+}
+
+.cab__sprite {
+  width: 128px;
+  height: 208px;
+}
+
+.cab:hover {
+  transform: translateY(-4px);
+}
+
+.cab--current {
+  color: var(--gold);
+}
+
+.cab--current::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 20px;
+  height: 12px;
+  margin-left: -10px;
+  background: var(--gold);
+  clip-path: polygon(0 0, 100% 0, 100% 34%, 80% 34%, 80% 67%, 60% 67%, 60% 100%, 40% 100%, 40% 67%, 20% 67%, 20% 34%, 0 34%);
+  animation: cab-marker 900ms steps(2) infinite;
+}
+
+@keyframes cab-marker {
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+.cab__name {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 2.9em;
+  padding: 6px 4px;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  background: var(--ink);
+  font-size: 0.95rem;
+  line-height: 1.15;
+  color: var(--paper);
+  box-shadow: inset 0 0 0 2px var(--night);
+}
+
+/* « programmable » doit tenir sur une ligne, même en texte agrandi. */
+:root.readable .cab__name {
+  font-size: 0.84rem;
+}
+
+.cab--current .cab__name {
+  color: var(--ink);
+  background: var(--gold);
+  box-shadow: inset 0 -3px 0 0 var(--coral);
+}
+
+.cab--off .cab__name {
+  color: var(--steel);
+}
+
+.cab--off.cab--current .cab__name {
+  color: var(--ink);
+  background: var(--steel);
+  box-shadow: inset 0 -3px 0 0 var(--slate);
+}
+
+.cab__state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 2px 8px;
+  background: var(--ink);
+  font-size: 0.85rem;
+  color: var(--steel);
+}
+
+@media (max-width: 1180px) {
+  .cab {
+    flex: 0 1 122px;
+    min-width: 0;
+  }
+  .cab__sprite {
+    width: 96px;
+    height: 156px;
+  }
+  .hall__row {
+    gap: 6px;
+    background: linear-gradient(to bottom, var(--surface) 0 122px, var(--night) 122px 130px, transparent 130px);
+  }
+  .cab__name {
+    font-size: 0.85rem;
+  }
+  :root.readable .cab__name {
+    padding-inline: 2px;
+    font-size: 0.7rem;
+  }
+}
+
+@media (max-width: 940px) {
+  .hall__row {
+    flex-wrap: wrap;
+    background: var(--surface);
+  }
+  .cab {
+    flex-shrink: 0;
+  }
+}
+
+/* --- Détails de la borne et défi du jour ---------------------------------- */
+
+.arcade__cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+
+@media (max-width: 940px) {
+  .arcade__cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.cab-info {
+  display: grid;
+  gap: 16px;
+}
+
+.cab-info__head {
+  scroll-margin-block: var(--under-hud) 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 20px;
+}
+
+.cab-info__goal {
+  max-width: 68ch;
+  font-size: 1.1rem;
+}
+
+.cab-info__concept,
+.card-line {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: start;
+  max-width: 72ch;
+  color: var(--steel);
+}
+
+.cab-info__concept .icon,
+.card-line .icon {
+  margin-top: 5px;
+  color: var(--cyan);
+}
+
+.game-intro__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+
+.medal-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--steel);
+}
+
+.medal-line li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.medal-line b {
+  font-weight: 600;
+  color: var(--paper);
+}
+
+.medal-line__won,
+.medal-line__won b {
+  color: var(--gold);
+}
+
+.daily {
+  display: grid;
+  gap: 16px;
+}
+
+.daily--done {
+  --frame-color: var(--green);
+}
+
+.daily__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.daily__head h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.daily__streak {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--steel);
+}
+
+.daily__streak--on {
+  color: var(--gold);
+}
+
+.daily__body {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 18px;
+  align-items: center;
+}
+
+.daily__body > div {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.daily__body b {
+  color: var(--gold);
+  font-weight: 600;
+}
+
+/* --- Trophées ------------------------------------------------------------- */
+
+.trophies__head {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.trophies__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 860px) {
+  .trophies__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.trophy {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 4px;
+  color: var(--steel);
+  box-shadow: inset 0 -2px 0 0 var(--surface);
+}
+
+.trophy__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--slate);
+  background: var(--surface);
+}
+
+.trophy--won .trophy__icon {
+  color: var(--ink);
+  background: var(--gold);
+  box-shadow: inset 0 -4px 0 0 var(--coral);
+}
+
+.trophy__text {
+  display: grid;
+  line-height: 1.3;
+}
+
+.trophy__text b {
+  font-weight: 600;
+  color: var(--paper);
+}
+
+.trophy--won .trophy__text b {
+  color: var(--gold);
+}
+
+.trophy__count {
+  color: var(--steel);
+  white-space: nowrap;
+}
+
+.trophy--won .trophy__count {
+  color: var(--lime);
+}
+
+/* --- Page d'un jeu -------------------------------------------------------- */
+
+.game-page {
+  display: grid;
+  gap: 20px;
+}
+
+/* La barre du haut reste affichée : on cale la partie juste dessous. */
+.game-stage {
+  scroll-margin-top: var(--under-hud);
+}
+
+.game-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+}
+
+.game-head h1 {
+  margin-right: auto;
+  font-size: 1.05rem;
+}
+
+:root.readable .game-head h1 {
+  font-size: 1.5rem;
+}
+
+.game-head__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  color: var(--steel);
+}
+
+.game-head__back:hover {
+  color: var(--paper);
+}
+
+.game-head__best {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--paper);
+}
+
+.game-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 320px;
+  color: var(--steel);
+}
+
+/* Les commandes sous la borne, comme un pupitre : le bouton Commencer reste à l'écran. */
+.game-intro {
+  display: grid;
+  grid-template:
+    'cab text' auto
+    'keys text' 1fr / auto minmax(0, 1fr);
+  gap: 24px 36px;
+  align-items: start;
+}
+
+.game-intro__cab {
+  grid-area: cab;
+  display: grid;
+  justify-items: center;
+  width: 288px;
+  margin: var(--px);
+  padding: 28px 0 44px;
+  background-color: var(--surface);
+  background-repeat: repeat-x;
+  background-position: center bottom;
+  background-size: 192px 96px;
+  box-shadow:
+    calc(var(--px) * -1) 0 0 0 var(--night),
+    var(--px) 0 0 0 var(--night),
+    0 calc(var(--px) * -1) 0 0 var(--night),
+    0 var(--px) 0 0 var(--night);
+}
+
+.game-intro__text {
+  grid-area: text;
+  display: grid;
+  gap: 20px;
+}
+
+.game-intro__goal {
+  max-width: 60ch;
+  font-size: 1.25rem;
+  line-height: 1.45;
+}
+
+.game-intro__daily {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 14px;
+  background: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--green);
+}
+
+.game-intro__daily .icon {
+  color: var(--lime);
+}
+
+.game-rules {
+  display: grid;
+  gap: 8px;
+  max-width: 72ch;
+  margin: 0;
+  padding-left: 1.3em;
+}
+
+.game-rules li::marker {
+  color: var(--gold);
+}
+
+.controls {
+  grid-area: keys;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px 12px;
+  width: 288px;
+  margin: 0 var(--px);
+  color: var(--steel);
+  line-height: 1.25;
+}
+
+.controls > div {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+}
+
+.controls dt {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.controls dd {
+  margin: 0;
+}
+
+.key {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0 7px 3px;
+  background: var(--night);
+  color: var(--paper);
+  font-size: 1.15rem;
+  line-height: 1;
+  box-shadow:
+    inset 0 -3px 0 0 var(--ink),
+    inset 0 0 0 2px var(--slate);
+}
+
+.key-sep {
+  padding: 0 2px;
+}
+
+.pace {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pace legend {
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--steel);
+}
+
+.pace__opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 6px 14px;
+  background: var(--ink);
+  color: var(--steel);
+  cursor: pointer;
+  box-shadow: inset 0 0 0 2px var(--night);
+}
+
+.pace__opt--on {
+  color: var(--paper);
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+
+.pace__opt input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--gold);
+}
+
+.pace__opt:focus-within {
+  outline: var(--px) solid var(--focus);
+  outline-offset: 2px;
+}
+
+.pace__opt input:focus-visible {
+  outline: none;
+}
+
+/* --- Liste d'étapes ------------------------------------------------------- */
+
+.stage-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stage-btn {
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 14px 8px 10px;
+  border: 0;
+  background: var(--surface);
+  color: var(--paper);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 2px var(--night);
+}
+
+.stage-btn:hover:not(:disabled) {
+  background: var(--night);
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+
+.stage-btn:disabled {
+  color: var(--steel);
+  background: var(--ink);
+  cursor: not-allowed;
+}
+
+.stage-btn__num {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: var(--ink);
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-size: 0.6rem;
+}
+
+.stage-btn:disabled .stage-btn__num {
+  color: var(--slate);
+}
+
+.stars {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.stars__on {
+  color: var(--gold);
+}
+
+.stars__off {
+  color: var(--slate);
+}
+
+/* --- Bilan ---------------------------------------------------------------- */
+
+.result {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) auto;
+  gap: 32px;
+  align-items: start;
+}
+
+@media (max-width: 1020px) {
+  .result {
+    grid-template-columns: 150px minmax(0, 1fr);
+  }
+  .result__bob {
+    display: none;
+  }
+}
+
+.result__medal {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding-top: 8px;
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-size: 0.6rem;
+  text-align: center;
+}
+
+.result__medal .medal {
+  animation: medal-drop 480ms steps(6) both;
+}
+
+@keyframes medal-drop {
+  from {
+    transform: translateY(-48px);
+    opacity: 0;
+  }
+}
+
+.result__medal b {
+  font-weight: 400;
+}
+
+.result__main {
+  display: grid;
+  gap: 16px;
+}
+
+.result__score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  color: var(--gold);
+}
+
+.result__record {
+  padding: 6px 10px;
+  background: var(--lime);
+  color: var(--ink);
+  font-size: 0.5rem;
+}
+
+:root.readable .result__record {
+  font-size: 0.85rem;
+}
+
+.result__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin: 0;
+}
+
+.result__stats dt {
+  color: var(--steel);
+  font-size: 0.9rem;
+}
+
+.result__stats dd {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.result__lesson {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  max-width: 72ch;
+}
+
+.result__lesson .icon {
+  margin-top: 6px;
+  color: var(--cyan);
+}
+
+.cards-won {
+  display: grid;
+  gap: 12px;
+}
+
+.cards-won__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.cards-won__row .gcard {
+  width: 220px;
+}
+
+/* --- Pendant la partie ---------------------------------------------------- */
+
+.game-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding: 10px 16px;
+  background: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--night);
+}
+
+.game-bar__stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 26px;
+}
+
+.game-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Fenêtre étroite : on resserre pour garder le bandeau sur une ligne. */
+@media (max-width: 1000px) {
+  .game-bar,
+  .game-bar__stats {
+    column-gap: 16px;
+  }
+  .game-bar .meter {
+    min-width: 136px;
+  }
+}
+
+.stat {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  column-gap: 10px;
+  line-height: 1.15;
+  color: var(--paper);
+}
+
+.stat .icon {
+  grid-row: 1 / span 2;
+}
+
+.stat__label {
+  font-size: 0.8rem;
+  color: var(--steel);
+}
+
+.stat__value {
+  font-size: 1.2rem;
+}
+
+.stat--gold {
+  color: var(--gold);
+}
+.stat--lime {
+  color: var(--lime);
+}
+.stat--cyan {
+  color: var(--cyan);
+}
+.stat--coral {
+  color: var(--coral);
+}
+
+.meter {
+  --meter: var(--lime);
+  display: grid;
+  gap: 5px;
+  min-width: 170px;
+}
+
+.meter--gold {
+  --meter: var(--gold);
+}
+.meter--cyan {
+  --meter: var(--cyan);
+}
+.meter--coral {
+  --meter: var(--coral);
+}
+.meter--steel {
+  --meter: var(--steel);
+}
+
+.meter__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  line-height: 1.15;
+  color: var(--steel);
+}
+
+.meter__head b {
+  margin-left: auto;
+  font-weight: 600;
+  color: var(--meter);
+}
+
+.meter__track {
+  position: relative;
+  display: block;
+  height: 14px;
+  background: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--slate);
+}
+
+.meter__fill {
+  position: absolute;
+  inset: 2px auto 2px 2px;
+  max-width: calc(100% - 4px);
+  background: var(--meter);
+  box-shadow: inset 0 -3px 0 0 rgba(26, 28, 44, 0.28);
+  transition: width 200ms steps(5);
+}
+
+.meter__mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--paper);
+}
+
+.pause-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(26, 28, 44, 0.82);
+}
+
+.pause-veil__box {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  max-width: 560px;
+  padding: 24px 28px;
+}
+
+/* Retour court sur une action : juste, faux, information. */
+.feedback-line {
+  scroll-margin-block: var(--under-hud) 24px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 12px 16px;
+  background: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--slate);
+}
+
+.feedback-line .icon {
+  margin-top: 4px;
+}
+
+.feedback-line--good {
+  box-shadow: inset 0 0 0 2px var(--green);
+}
+.feedback-line--good > .icon {
+  color: var(--lime);
+}
+.feedback-line--bad {
+  box-shadow: inset 0 0 0 2px var(--raspberry);
+}
+.feedback-line--bad > .icon {
+  color: var(--coral);
+}
+.feedback-line--mid {
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+.feedback-line--mid > .icon {
+  color: var(--gold);
+}

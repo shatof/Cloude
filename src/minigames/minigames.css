@@ -71,6 +71,18 @@
   box-shadow: inset 0 0 0 2px var(--night);
 }
 
+.mg__stage {
+  min-width: 0;
+}
+
+/* Une étape de manche : même rythme vertical que la manche qui la contient. */
+.mg-step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  scroll-margin-block: var(--under-hud) 24px;
+}
+
 .mg-round--split {
   grid-template-columns: minmax(0, 1fr) 360px;
   align-items: start;
@@ -94,6 +106,7 @@
 }
 
 .mg-feedback {
+  scroll-margin-block: var(--under-hud) 24px;
   display: grid;
   gap: 10px;
   justify-items: start;
@@ -149,7 +162,10 @@
   font-size: 0.85rem;
 }
 
+/* Un long mot rétrécit pour tenir sur une ligne : un retour à la ligne se lirait
+   comme une coupure. */
 .cutter {
+  container-type: inline-size;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -165,7 +181,7 @@
 .cutter__letter {
   display: grid;
   place-items: center;
-  width: 34px;
+  width: clamp(18px, calc((100cqi - (var(--letters) - 1) * 14px) / var(--letters) - 0.5px), 34px);
   height: 48px;
   background: var(--night);
   color: var(--paper);
@@ -174,6 +190,7 @@
 }
 
 :root.readable .cutter__letter {
+  min-width: 26px;
   font-size: 1.3rem;
 }
 
@@ -1033,6 +1050,25 @@
   padding: 14px;
   background: var(--ink);
   box-shadow: inset 0 0 0 2px var(--night);
+}
+
+/* Relancer reste à portée de main : le bouton suit l'écran tant que l'atelier y est. */
+.mg-launch {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: grid;
+  gap: 8px;
+  margin: 0 -12px -12px;
+  padding: 12px;
+  background: var(--ink);
+  box-shadow: 0 -2px 0 var(--night);
+}
+
+.assembly__results,
+.arch__result,
+.lab__trial {
+  scroll-margin-block: var(--under-hud) 24px;
 }
 
 .assembly__pieces {

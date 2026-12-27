@@ -114,6 +114,14 @@ export const level10: LevelDefinition = {
       summary:
         'Bob peut travailler des heures : son harnais doit **tenir la distance** (notes de progression, points de sauvegarde, reprise propre). Et pour savoir s’il progresse vraiment, il faut un **banc d’essai** : beaucoup de tâches, plusieurs essais, des correcteurs fiables.',
       question: 'Comment faire tenir un agent sur la durée, et mesurer ce qu’il vaut ?',
+      guess: {
+        prompt: 'La version B réussit une tâche que la version A rate. B est-elle meilleure ?',
+        options: [
+          { id: 'a', text: 'Oui : elle réussit là où l’autre échoue, le résultat est clair.', feedback: 'Relance les deux : le résultat peut s’inverser. Un agent ne répond pas deux fois pareil.' },
+          { id: 'b', text: 'Pour le savoir, il faut demander son avis à B.', feedback: 'Un agent est un mauvais juge de son propre travail. Il faut une mesure extérieure.' },
+          { id: 'c', text: 'On ne sait pas : il faut plusieurs tâches et plusieurs essais.', correct: true, feedback: 'Un seul essai mesure surtout la chance.' },
+        ],
+      },
     },
     concept: [
       {
@@ -176,12 +184,12 @@ export const level10: LevelDefinition = {
             { id: 'a', text: 'Tout recommencer à chaque session.', feedback: 'On perdrait tout le travail accompli.' },
             {
               id: 'b',
-              text: 'Écrire l’état du travail (notes, liste, commits) pour qu’une nouvelle session reprenne.',
+              text: 'Écrire l’état du travail, pour qu’une autre session le reprenne.',
               correct: true,
               feedback: 'Exact : la persistance vit hors du contexte.',
             },
-            { id: 'c', text: 'Demander au modèle de tout retenir.', feedback: 'Il ne garde rien d’une session à l’autre.' },
-            { id: 'd', text: 'Interdire les missions de plus d’une heure.', feedback: 'Ce serait renoncer aux longues tâches au lieu de les organiser.' },
+            { id: 'c', text: 'Demander au modèle de bien tout retenir jusqu’à la prochaine fois.', feedback: 'Il ne garde rien d’une session à l’autre.' },
+            { id: 'd', text: 'Interdire les missions de plus d’une heure, trop risquées.', feedback: 'Ce serait renoncer aux longues tâches au lieu de les organiser.' },
           ],
           explanation: 'Notes de progression, liste des tâches, commits et tests : de camp en camp.',
         },
@@ -207,13 +215,13 @@ export const level10: LevelDefinition = {
           choices: [
             {
               id: 'a',
-              text: 'Un benchmark de vrais bugs de projets open source, vérifiés par les tests des projets.',
+              text: 'Un benchmark de vrais bugs, vérifiés par les tests des projets.',
               correct: true,
               feedback: 'Exact : l’agent réussit si les tests passent après sa correction.',
             },
-            { id: 'b', text: 'Un concours de vitesse de frappe.', feedback: 'Rien à voir.' },
-            { id: 'c', text: 'Un label officiel de qualité des agents.', feedback: 'C’est un test parmi d’autres, pas un label.' },
-            { id: 'd', text: 'Un benchmark de traduction.', feedback: 'Il porte sur la correction de code.' },
+            { id: 'b', text: 'Un concours de vitesse de frappe entre agents codeurs.', feedback: 'Rien à voir.' },
+            { id: 'c', text: 'Un label officiel de qualité, décerné aux meilleurs agents.', feedback: 'C’est un test parmi d’autres, pas un label.' },
+            { id: 'd', text: 'Un benchmark de traduction entre langages de programmation.', feedback: 'Il porte sur la correction de code.' },
           ],
           explanation: 'Un benchmark = des tâches standardisées et une vérification automatique.',
         },
@@ -221,12 +229,12 @@ export const level10: LevelDefinition = {
           id: 'q-contamination',
           prompt: 'Qu’est-ce que la contamination d’un benchmark ?',
           choices: [
-            { id: 'a', text: 'Un virus dans les fichiers du benchmark.', feedback: 'Il ne s’agit pas de sécurité informatique.' },
+            { id: 'a', text: 'Un virus caché dans les fichiers du benchmark, qui fausse tout.', feedback: 'Il ne s’agit pas de sécurité informatique.' },
             { id: 'b', text: 'Une erreur dans le barème.', feedback: 'C’est un autre problème.' },
-            { id: 'c', text: 'Un benchmark trop difficile.', feedback: 'La difficulté n’est pas en cause.' },
+            { id: 'c', text: 'Un benchmark trop difficile pour tous les modèles actuels.', feedback: 'La difficulté n’est pas en cause.' },
             {
               id: 'd',
-              text: 'Ses questions se retrouvent dans les données d’entraînement : le score est gonflé.',
+              text: 'Ses questions étaient dans les données d’entraînement.',
               correct: true,
               feedback: 'Oui : le modèle a « vu le sujet » avant l’examen.',
             },
@@ -240,11 +248,11 @@ export const level10: LevelDefinition = {
             { id: 'a', text: 'Aucune, ce sont deux noms pour la même chose.', feedback: 'Ils ont des rôles bien distincts.' },
             {
               id: 'b',
-              text: 'L’un fait travailler l’agent ; l’autre le fait passer au banc d’essai et mesure ses résultats.',
+              text: 'L’un fait travailler l’agent, l’autre mesure ses résultats.',
               correct: true,
               feedback: 'Exact : le moteur et le banc d’essai.',
             },
-            { id: 'c', text: 'L’eval harness remplace l’agent harness en production.', feedback: 'En production, c’est l’agent harness qui tourne.' },
+            { id: 'c', text: 'L’eval harness remplace l’agent harness une fois en production.', feedback: 'En production, c’est l’agent harness qui tourne.' },
             { id: 'd', text: 'L’agent harness note les réponses de l’eval harness.', feedback: 'C’est l’inverse.' },
           ],
           explanation: 'On a besoin des deux : l’un pour agir, l’autre pour savoir si ça marche.',
@@ -253,15 +261,15 @@ export const level10: LevelDefinition = {
           id: 'q-judge',
           prompt: 'Quel est le risque d’un LLM-as-judge non calibré ?',
           choices: [
-            { id: 'a', text: 'Il coûte toujours plus cher que des humains.', feedback: 'Souvent, il coûte moins cher : ce n’est pas le problème.' },
-            { id: 'b', text: 'Il refuse de noter.', feedback: 'Il note, mais pas forcément bien.' },
+            { id: 'a', text: 'Il coûte toujours plus cher que des correcteurs humains.', feedback: 'Souvent, il coûte moins cher : ce n’est pas le problème.' },
+            { id: 'b', text: 'Il refuse de noter les réponses trop courtes.', feedback: 'Il note, mais pas forcément bien.' },
             {
               id: 'c',
               text: 'Des biais (longueur, position, style) qui faussent les notes.',
               correct: true,
               feedback: 'Oui : d’où la calibration sur des notes humaines et l’ordre mélangé.',
             },
-            { id: 'd', text: 'Il modifie les réponses qu’il note.', feedback: 'Il les lit, il ne les modifie pas.' },
+            { id: 'd', text: 'Il modifie les réponses qu’il note, pour les améliorer.', feedback: 'Il les lit, il ne les modifie pas.' },
           ],
           explanation: 'Un juge se vérifie lui aussi : grille claire, ordre mélangé, comparaison avec des humains.',
         },
@@ -271,13 +279,13 @@ export const level10: LevelDefinition = {
           choices: [
             {
               id: 'a',
-              text: 'Parce qu’un agent n’est pas déterministe : on mesure sa fiabilité, pas un coup de chance.',
+              text: 'Parce qu’un agent varie : un seul succès peut être un hasard.',
               correct: true,
               feedback: 'Exact : 4 réussites sur 4 ne veulent pas dire la même chose qu’une sur quatre.',
             },
             { id: 'b', text: 'Pour garder seulement le meilleur essai et afficher un beau score.', feedback: 'C’est exactement le travers du Goodhart.' },
-            { id: 'c', text: 'Pour fatiguer l’agent.', feedback: 'Un agent ne se fatigue pas.' },
-            { id: 'd', text: 'Pour consommer le budget.', feedback: 'Ce n’est jamais un objectif.' },
+            { id: 'c', text: 'Pour fatiguer l’agent, et voir quand il craque.', feedback: 'Un agent ne se fatigue pas.' },
+            { id: 'd', text: 'Pour consommer tout le budget prévu avant la fin du mois.', feedback: 'Ce n’est jamais un objectif.' },
           ],
           explanation: 'Plusieurs essais par tâche : on voit la fiabilité, pas seulement la réussite possible.',
         },
@@ -285,12 +293,12 @@ export const level10: LevelDefinition = {
           id: 'q-brain',
           prompt: 'Bob tient des missions de 10 heures et prouve ses progrès chiffres à l’appui. Qu’est-ce qui a changé ?',
           choices: [
-            { id: 'a', text: 'Son modèle a été réentraîné pour durer plus longtemps.', feedback: 'Toujours le même modèle.' },
+            { id: 'a', text: 'Son modèle a été réentraîné pour tenir beaucoup plus longtemps.', feedback: 'Toujours le même modèle.' },
             { id: 'b', text: 'Il note lui-même ses résultats, sans vérification.', feedback: 'S’auto-évaluer sans contrôle, c’est la porte ouverte au Goodhart.' },
             { id: 'c', text: 'Inès a raccourci les missions.', feedback: 'Elles durent toujours des heures.' },
             {
               id: 'd',
-              text: 'Son harnais organise la persistance, et un banc d’essai mesure ses résultats.',
+              text: 'Son harnais sauvegarde l’état, et un banc d’essai mesure.',
               correct: true,
               feedback: 'Exactement : même cerveau, harnais endurant et mesuré.',
             },
@@ -318,7 +326,7 @@ export const level10: LevelDefinition = {
         {
           id: 't10-metr',
           question: 'Les agents tiennent-ils des tâches de plus en plus longues ?',
-          keywords: ['metr', 'duree', 'double', 'mois', 'tendance', 'evolution', 'progres'],
+          keywords: ['metr', 'longues', 'tenir', 'tiennent', 'duree', 'double', 'mois', 'tendance', 'evolution', 'progres'],
           answer:
             'Oui. Une étude de METR publiée en 2025 mesure la durée des tâches (en temps de travail humain) que les agents réussissent : elle double environ tous les 7 mois depuis 2019, et certaines mesures récentes suggèrent même une accélération. D’où l’importance croissante de la persistance… et de l’évaluation.',
         },
@@ -346,7 +354,7 @@ export const level10: LevelDefinition = {
         {
           id: 't10-judge',
           question: 'C’est quoi, LLM-as-judge ?',
-          keywords: ['judge', 'juge', 'llm', 'noter', 'note', 'correcteur', 'grille', 'biais'],
+          keywords: ['judge', 'juge', 'llmasjudge', 'llm', 'noter', 'note', 'correcteur', 'grille', 'biais'],
           answer:
             'C’est utiliser un modèle comme correcteur, avec une grille, quand aucun test automatique ne suffit (qualité d’un résumé, ton d’une réponse). Pratique, mais biaisé : il préfère souvent les réponses longues, celle présentée en premier, ou son propre style. On le calibre sur des notes humaines, on mélange l’ordre, et on garde une grille précise.',
         },

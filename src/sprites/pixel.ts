@@ -233,3 +233,12 @@ export function cropSprite(sprite: Sprite, x: number, y: number, w: number, h: n
 export function silhouette(sprite: Sprite, color = 'd'): Sprite {
   return { ...sprite, rows: sprite.rows.map((r) => r.replace(/[^. ]/g, color)) };
 }
+
+/** Sprite sous forme d'image SVG en ligne, pour un motif de fond répété en CSS. */
+export function spriteDataUri(sprite: Sprite): string {
+  const rects = spriteRuns(sprite)
+    .map((r) => `<rect x='${r.x}' y='${r.y}' width='${r.w}' height='1' fill='${r.color}'/>`)
+    .join('');
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${sprite.w}' height='${sprite.h}' viewBox='0 0 ${sprite.w} ${sprite.h}' shape-rendering='crispEdges'>${rects}</svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}

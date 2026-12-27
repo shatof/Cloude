@@ -35,8 +35,10 @@ Le dossier `dist/` produit par le build est un site statique : il peut être ser
 | Accueil : Bob, son cerveau verrouillé et sa fiche d'équipement (14 emplacements) | ✅ |
 | Carte des niveaux avec progression et XP | ✅ |
 | Système d'XP et de rangs | ✅ |
-| Collection de cartes de glossaire (43 cartes) | ✅ |
+| Collection de cartes de glossaire (62 cartes, dont 19 bonus à gagner dans l'arcade) | ✅ |
 | Mode révision : flashcards générées depuis les cartes (boîtes de Leitner) + défi éclair | ✅ |
+| **Salle d'arcade** : 7 jeux, médailles, 16 trophées, défi du jour | ✅ |
+| Combats de boss : points de vie et pouvoirs donnés par le harnais | ✅ |
 | Sauvegarde dans le navigateur, export / import / réinitialisation | ✅ |
 | **Les 14 niveaux, du token à l'architecte** (0 à 12 + boss final) | ✅ complets |
 | « Sous le capot » : sous chaque écran de concept, l'implémentation réelle en Python, version Claude et version Mistral (41 extraits) | ✅ |
@@ -67,13 +69,33 @@ Du cerveau au harnais complet, chaque niveau débloque une pièce :
 
 Chaque niveau suit les mêmes 5 phases :
 
-1. **Problème** : Bob échoue à une tâche concrète.
+1. **Problème** : Bob échoue à une tâche concrète, puis tu paries sur la solution (« Ton pronostic »).
 2. **Concept** : le concept qui résout ce problème, en 3 écrans maximum, une analogie par concept, avec une illustration interactive.
 3. **Mini-jeu** : on manipule le concept (en général 3 manches). Certains niveaux ont un atelier sur mesure : l'atelier de montage du harnais (niveau 7), le bac à sable d'injection (niveau 11), l'épreuve d'architecte (boss final).
-4. **Boss** : un quiz où chaque réponse, juste ou fausse, est expliquée.
+4. **Boss** : un combat de questions. Chaque réponse, juste ou fausse, est expliquée.
 5. **Récompense** : une pièce de harnais fixée sur Bob, des cartes de glossaire et de l'XP.
 
-Rejouer une phase ne rapporte que l'amélioration par rapport à son meilleur score : l'XP reste bornée (250 par niveau).
+Pendant un combat, trois pièces du harnais deviennent des pouvoirs : la **boucle** retente après une erreur (touche B), le **sablier** écarte deux mauvaises réponses (S), le sac à **mémoire** rouvre les notes du niveau (M). Trois bonnes réponses d'affilée rechargent un pouvoir.
+
+Rejouer une phase ne rapporte que l'amélioration par rapport à son meilleur score : l'XP reste bornée (250 par niveau, 60 par borne d'arcade).
+
+### La salle d'arcade
+
+Sept jeux dont la mécanique **est** le concept. Chacun s'allume quand on termine un niveau :
+
+| Borne | Genre | Ce qu'on y pratique | Après le niveau |
+|---|---|---|---|
+| Pluie de tokens | Réflexe | Prédire le token suivant | 0 |
+| Bob programmable | Puzzle, 9 énigmes | Passer du script à la boucle d'agent | 1 |
+| Mission longue | Jeu de cartes | Avancer sans saturer le contexte | 4 |
+| Poste de contrôle | Contrôle de dossiers | Appliquer une politique de permissions | 7 |
+| L'Essaim | Gestion en temps réel | Orchestrer des sous-agents | 8 |
+| Détective de traces | Enquête, 9 affaires | Trouver la vraie cause d'un échec | 10 |
+| Défense en profondeur | Tower defense | Superposer des défenses imparfaites | 11 |
+
+- **Médailles** : bronze, argent, or. Elles rapportent de l'XP et des cartes bonus.
+- **Défi du jour** : la même partie pour toute la journée, et une série qui tolère un jour de repos.
+- **Rythme calme** : les jeux en temps réel laissent plus de temps, pour les mêmes médailles.
 
 ### « Sous le capot »
 
@@ -88,8 +110,9 @@ src/
   content/        Contenu pédagogique typé (niveaux, cartes, tuteur hors-ligne)
     levels/       level0.ts … level12.ts, levelFinal.ts, index.ts (registre)
   game/           Cœur déterministe : état, XP, sauvegarde, révision, harnais
-  levels/         Lecteur de niveau (5 phases) et illustrations des concepts
-  minigames/      Mini-jeux (registre + un dossier par jeu)
+  levels/         Lecteur de niveau (5 phases), combat de boss et illustrations des concepts
+  minigames/      Mini-jeux des niveaux (registre + un dossier par jeu)
+  arcade/         Salle d'arcade : catalogue, médailles, défi du jour, un dossier par jeu
   screens/        Accueil, carte, collection, révision, réglages
   sprites/        Moteur de pixel art (SVG), Bob et ses calques, boss, icônes
   ai/             Couche IA optionnelle et isolée
@@ -98,6 +121,7 @@ src/
 
 - **Cœur entièrement simulé et déterministe** : aucun `Math.random()` dans ce qui touche au score ; les mélanges utilisent un générateur à graine.
 - **Pixel art en code** : chaque sprite est une grille de couleurs de la palette Sweetie 16, rendue en SVG net à toute taille. Chaque pièce de harnais est un calque superposé à Bob. La route cachée `#/atelier-sprites` affiche tous les sprites (Bob, les 14 boss, les icônes).
+- **Règles séparées de l'écran** : chaque jeu a un `logic.ts` en fonctions pures, testé sans navigateur. L'écran ne fait qu'afficher l'état.
 - **Aucune dépendance réseau** : polices embarquées, aucune requête externe tant qu'aucun modèle n'est connecté.
 
 ## La couche « IA réelle » (optionnelle)
@@ -141,8 +165,14 @@ La progression est enregistrée automatiquement dans `localStorage` (clé `gitgu
 
 - Police pixel ou police lisible (Atkinson Hyperlegible), taille du texte 100 / 115 / 130 %.
 - Vitesse des dialogues réglable, effets d'écran désactivables, respect de `prefers-reduced-motion`.
-- Navigation complète au clavier (boss : touches 1 à 4), états jamais signalés par la seule couleur.
+- Tout se joue au clavier : les touches de chaque jeu sont affichées sous sa borne, et celles des boss sur leurs boutons.
+- États jamais signalés par la seule couleur.
+- Confortable dès 1280 × 720, jouable jusqu'à 800 pixels de large.
 
 ## Ajouter un niveau
 
 Voir [docs/AJOUTER-UN-NIVEAU.md](docs/AJOUTER-UN-NIVEAU.md). Les tests de `src/content/content.test.ts` vérifient automatiquement que chaque niveau respecte le format commun.
+
+## Ajouter un jeu d'arcade
+
+Voir [docs/AJOUTER-UN-JEU.md](docs/AJOUTER-UN-JEU.md).

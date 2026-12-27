@@ -1,9 +1,10 @@
 import { useMemo, useState, type ComponentType } from 'react';
 import { useGame } from '../../game/GameContext';
 import { seededShuffle } from '../../game/random';
+import { focusOnArrival } from '../../ui/focus';
 import { Icon } from '../../ui/Icon';
 import { RichText, T } from '../../ui/typography';
-import { RoundHeader, type MiniGameProps } from '../shared';
+import { RoundHeader, RoundZone, StepZone, ValidateButton, type MiniGameProps } from '../shared';
 import { bestBudgetSelection, budgetScore, jaccard, pairwiseOrderScore, ratio } from './scoring';
 import type {
   BudgetRoundSpec,
@@ -27,7 +28,7 @@ function Code({ code }: { code?: string }) {
 
 function NextButton({ last, onClick, label }: { last: boolean; onClick: () => void; label?: string }) {
   return (
-    <button type="button" className="btn" onClick={onClick} autoFocus>
+    <button type="button" className="btn" onClick={onClick} ref={focusOnArrival}>
       {label ?? (last ? 'Manche suivante' : 'Suivant')} <Icon name="arrow-right" size={12} />
     </button>
   );
@@ -71,42 +72,44 @@ export function ChoiceRound({ spec, onDone }: RoundProps<ChoiceRoundSpec>) {
   return (
     <div className="mg-round">
       <RichText text={spec.instructions} className="mg-instructions" />
-      <p className="mg-count">
-        Question {index + 1} / {spec.questions.length}
-      </p>
-      {question.context ? <RichText text={question.context} className="mg-context" /> : null}
-      <Code code={question.code} />
-      <p className="mg-prompt">
-        <T>{question.prompt}</T>
-      </p>
-      <div className="options-grid" role="group" aria-label="Réponses">
-        {options.map((o) => {
-          const state = !picked ? '' : o.correct ? 'opt--best' : o.id === picked ? 'opt--wrong' : 'opt--dim';
-          return (
-            <button key={o.id} type="button" className={`opt ${state}`} onClick={() => pick(o.id)} disabled={Boolean(picked)}>
-              <T>{o.text}</T>
-            </button>
-          );
-        })}
-      </div>
-      {chosen ? (
-        <div className={`mg-feedback ${chosen.correct ? 'mg-feedback--good' : 'mg-feedback--bad'}`} role="status">
-          <p>
-            <b>{chosen.correct ? 'Exact.' : 'Raté.'}</b> <T>{chosen.feedback}</T>
-          </p>
-          {!chosen.correct && correct ? (
-            <p>
-              <b>Bonne réponse :</b> <T>{correct.text}</T> <T>{correct.feedback}</T>
-            </p>
-          ) : null}
-          {question.explanation ? (
-            <p className="mg-takeaway">
-              <b>À retenir :</b> <T>{question.explanation}</T>
-            </p>
-          ) : null}
-          <NextButton last={last} onClick={next} label={last ? 'Terminer la manche' : 'Question suivante'} />
+      <StepZone step={index} label={`Question ${index + 1} sur ${spec.questions.length}`}>
+        <p className="mg-count">
+          Question {index + 1} / {spec.questions.length}
+        </p>
+        {question.context ? <RichText text={question.context} className="mg-context" /> : null}
+        <Code code={question.code} />
+        <p className="mg-prompt">
+          <T>{question.prompt}</T>
+        </p>
+        <div className="options-grid" role="group" aria-label="Réponses">
+          {options.map((o) => {
+            const state = !picked ? '' : o.correct ? 'opt--best' : o.id === picked ? 'opt--wrong' : 'opt--dim';
+            return (
+              <button key={o.id} type="button" className={`opt ${state}`} onClick={() => pick(o.id)} disabled={Boolean(picked)}>
+                <T>{o.text}</T>
+              </button>
+            );
+          })}
         </div>
-      ) : null}
+        {chosen ? (
+          <div className={`mg-feedback ${chosen.correct ? 'mg-feedback--good' : 'mg-feedback--bad'}`} role="status">
+            <p>
+              <b>{chosen.correct ? 'Exact.' : 'Raté.'}</b> <T>{chosen.feedback}</T>
+            </p>
+            {!chosen.correct && correct ? (
+              <p>
+                <b>Bonne réponse :</b> <T>{correct.text}</T> <T>{correct.feedback}</T>
+              </p>
+            ) : null}
+            {question.explanation ? (
+              <p className="mg-takeaway">
+                <b>À retenir :</b> <T>{question.explanation}</T>
+              </p>
+            ) : null}
+            <NextButton last={last} onClick={next} label={last ? 'Terminer la manche' : 'Question suivante'} />
+          </div>
+        ) : null}
+      </StepZone>
     </div>
   );
 }
@@ -167,17 +170,13 @@ export function SortRound({ spec, onDone }: RoundProps<SortRoundSpec>) {
       </ul>
       <div className="mg-actions">
         {!checked ? (
-          <button
-            type="button"
-            className="btn"
-            disabled={!complete}
+          <ValidateButton
+            ready={complete}
             onClick={() => {
               sfx(score === 1 ? 'good' : 'bad');
               setChecked(true);
             }}
-          >
-            <Icon name="check" size={12} /> Valider
-          </button>
+          />
         ) : (
           <>
             <span className={score === 1 ? 'good-text' : 'muted'}>
@@ -227,18 +226,16 @@ export function OrderRound({ spec, onDone }: RoundProps<OrderRoundSpec>) {
         </div>
         {score === null ? (
           <div className="mg-actions">
-            <button
-              type="button"
-              className="btn"
-              disabled={sequence.length < spec.items.length}
+            <ValidateButton
+              ready={sequence.length >= spec.items.length}
               onClick={() => {
                 const s = pairwiseOrderScore(sequence, expected);
                 sfx(s === 1 ? 'good' : 'bad');
                 setScore(s);
               }}
             >
-              <Icon name="check" size={12} /> Valider l’ordre
-            </button>
+              Valider l’ordre
+            </ValidateButton>
             <button type="button" className="btn btn--ghost" onClick={() => setSequence([])} disabled={sequence.length === 0}>
               Effacer
             </button>
@@ -480,7 +477,9 @@ export function MiniGameSequence({ config, onFinish }: { config: MiniGameConfig 
   return (
     <div className="mg">
       <RoundHeader title={config.title} rounds={config.rounds.map((r) => r.title)} current={round} scores={scores} />
-      <Round key={round} spec={spec} onDone={done} />
+      <RoundZone round={round} title={spec.title}>
+        <Round spec={spec} onDone={done} />
+      </RoundZone>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useGame } from '../game/GameContext';
 import { BOB_BASE, BOB_FACES } from '../sprites/bob';
 import { cropSprite } from '../sprites/pixel';
@@ -12,6 +13,7 @@ const HEAD_LAYERS = [cropSprite(BOB_BASE, 10, 0, 20, 20), cropSprite(BOB_FACES.h
 const LINKS: { route: Route; label: string; icon: string; match: Route['name'][] }[] = [
   { route: { name: 'home' }, label: 'Atelier', icon: 'home', match: ['home'] },
   { route: { name: 'map' }, label: 'Carte', icon: 'map', match: ['map', 'level'] },
+  { route: { name: 'arcade' }, label: 'Arcade', icon: 'joystick', match: ['arcade'] },
   { route: { name: 'collection' }, label: 'Collection', icon: 'cards', match: ['collection'] },
   { route: { name: 'review' }, label: 'Révision', icon: 'review', match: ['review'] },
   { route: { name: 'settings' }, label: 'Réglages', icon: 'settings', match: ['settings'] },
@@ -21,9 +23,19 @@ export function Hud({ route, tutorOpen, onOpenTutor }: { route: Route; tutorOpen
   const { save, dispatch, xp, rank } = useGame();
   const ai = useAiStatus();
   const nextLabel = rank.next ? `${xp} / ${rank.next.min} XP` : `${xp} XP`;
+  const bar = useRef<HTMLElement | null>(null);
+
+  // La barre grandit avec la taille du texte : les écrans se calent dessous grâce à `--hud-h`.
+  useEffect(() => {
+    const el = bar.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => document.documentElement.style.setProperty('--hud-h', `${el.offsetHeight}px`));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <header className="hud">
+    <header className="hud" ref={bar}>
       <a className="hud__brand" href={href({ name: 'home' })}>
         <PixelArt layers={HEAD_LAYERS} scale={2} />
         <span>
@@ -38,9 +50,10 @@ export function Hud({ route, tutorOpen, onOpenTutor }: { route: Route; tutorOpen
             className="hud__link"
             href={href(link.route)}
             aria-current={link.match.includes(route.name) ? 'page' : undefined}
+            title={link.label}
           >
             <Icon name={link.icon} size={12} />
-            {link.label}
+            <span className="hud__label">{link.label}</span>
           </a>
         ))}
       </nav>
